@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swap Puzzle</title>
+<meta name="description" content="Swap Puzzle: an endless picture-swapping puzzle game. No ads, no accounts, no tracking.">
+<style>
+:root{--bg:#f4f1ea;--fg:#22201c;--card:#fff;--ac:#e0662b;--mu:#7a746a;--bd:#d9d3c7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181c;--fg:#eee9e0;--card:#23252b;--ac:#ff8a4c;--mu:#9b968c;--bd:#3a3d45}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(900px 500px at 10% -10%,color-mix(in srgb,var(--ac) 22%,transparent),transparent),radial-gradient(700px 500px at 100% 0,color-mix(in srgb,var(--ac) 12%,transparent),transparent),var(--bg);background-attachment:fixed;min-height:100vh;min-height:100dvh;color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:16px 0 8px}
+button,select,input{font:inherit;color:var(--fg)}
+button{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600}
+button.g{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+select{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.lv{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px;text-align:left;color:var(--fg);position:relative}
+.lv img{width:100%;border-radius:8px;display:block;aspect-ratio:4/3;object-fit:cover}
+.lv.lock img{filter:grayscale(1) blur(3px);opacity:.5}.lv.lock{cursor:not-allowed}
+.lv small{color:var(--mu);display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
+input[type=range]{flex:1}
+.bar{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;color:var(--mu);font-size:15px}
+#board{display:grid;gap:2px;width:100%;max-width:640px;margin:0 auto;background:var(--bd);border-radius:8px;overflow:hidden;touch-action:manipulation;user-select:none}
+.p{background-repeat:no-repeat;cursor:grab;outline:0;min-height:0;position:relative;touch-action:none}
+.p.sel{outline:4px solid var(--ac);outline-offset:-4px;filter:brightness(1.15)}
+.p.ok{outline:2px solid #3ecf6e;outline-offset:-2px}
+.p.lk{outline:3px solid #8888;outline-offset:-3px;cursor:not-allowed}.p.lk::after{content:"🔒";position:absolute;right:3px;top:1px;font-size:12px}
+.p>i{position:absolute;inset:0;background-repeat:no-repeat;transition:transform .15s;pointer-events:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+#prev{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:140px;border:3px solid var(--card);border-radius:8px;box-shadow:0 4px 16px #0006;display:none}
+#win{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px}
+#win .card{text-align:center;max-width:340px}
+.hide{display:none!important}
+p.n{color:var(--mu);font-size:14px}
+.btn{display:inline-block;background:var(--ac);color:#fff;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.hud{display:flex;gap:6px;align-items:center}.hud button{padding:6px 10px}
+button{transition:transform .12s,box-shadow .2s,opacity .2s;box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 35%,transparent)}button.g{box-shadow:none}button:active{transform:scale(.95)}button:disabled{opacity:.5;cursor:default}
+h1{background:linear-gradient(90deg,var(--ac),#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card,.lv{box-shadow:0 10px 30px #0002;backdrop-filter:blur(8px)}
+#board{box-shadow:0 14px 40px #0004;border:3px solid color-mix(in srgb,var(--ac) 60%,var(--card));border-radius:14px}
+.pw{position:relative;font-size:20px;padding:8px 14px}.pw b{position:absolute;top:-6px;right:-6px;background:var(--fg);color:var(--bg);border-radius:10px;font-size:11px;padding:1px 6px}
+.sk.on{outline:2px solid var(--ac)}
+.p.nb{outline:3px dashed var(--ac);outline-offset:-3px}
+#set{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px;z-index:45}#set .card{width:100%;max-width:360px}
+#win .card{animation:pop .4s}@keyframes pop{from{transform:scale(.7);opacity:0}}
+.shk{animation:sk .3s}@keyframes sk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fl{position:fixed;font-weight:800;font-size:18px;color:var(--ac);text-shadow:0 1px 3px #000a;pointer-events:none;animation:fl 1s forwards;z-index:55}@keyframes fl{to{transform:translateY(-44px);opacity:0}}
+.p.pop{animation:pp .4s}@keyframes pp{40%{transform:scale(1.12);filter:brightness(1.4)}}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:20px;opacity:0;transition:.25s;z-index:60;pointer-events:none;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
+#win{z-index:40}
+.pulse{animation:pl 1s ease-in-out infinite}@keyframes pl{50%{transform:scale(1.18);box-shadow:0 0 0 6px color-mix(in srgb,var(--ac) 40%,transparent)}}
+:root[data-skin=ocean]{--ac:#1e88e5}:root[data-skin=forest]{--ac:#2e9d5b}:root[data-skin=royal]{--ac:#8e44ad}:root[data-skin=rose]{--ac:#e91e63}:root[data-skin=sunset]{--ac:#ff7043}:root[data-skin=mint]{--ac:#00bfa5}:root[data-skin=gold]{--ac:#d4a017}:root[data-skin=slate]{--ac:#607d8b}
+#agrid{margin:10px 0;grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}#agrid img{width:100%;border-radius:8px;cursor:pointer;aspect-ratio:4/3;object-fit:cover}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.p:focus-visible{z-index:2}.p:focus-visible>i{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 8px #111}
+@media (hover:none) and (pointer:coarse){#khelp{display:none}}
+.tools:has(#file:focus-visible) .btn{outline:3px solid var(--fg);outline-offset:2px}
+#glab:focus-visible{outline:0}
+#set .card{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto}
+#pzo{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:20px;z-index:42}#pzo .card{text-align:center;max-width:320px}#pzo .tools{justify-content:center}
+#rst.sure{background:#c62828;color:#fff;border-color:#c62828}
+#gbest:empty{display:none}
+#dch small{display:block;font-weight:400;color:var(--mu);margin-top:2px}
+#lgl{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:14px;z-index:48}
+#lgl .card{max-width:520px;width:100%;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);display:flex;flex-direction:column}
+#lgb{overflow:auto;font-size:14px;line-height:1.5;padding-right:4px}
+#lgb h3{margin:14px 0 4px;font-size:15px}#lgb p,#lgb li{margin:0 0 8px}#lgb ul{padding-left:18px;margin:0 0 8px}
+#lgb .lk{background:none;border:0;color:var(--ac);text-decoration:underline;font:inherit;padding:0;min-height:0;cursor:pointer;box-shadow:none}
+.lgf{display:flex;gap:2px 10px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
+.lgf button{background:none;border:0;color:var(--mu);text-decoration:underline;font:inherit;font-size:13px;padding:8px 4px;min-height:40px;cursor:pointer;box-shadow:none}
+.p{overflow:hidden}
+.p>i{transition:transform .15s,filter .6s}
+.p.spn>i{transition:transform .4s ease-in-out,filter .6s}
+.p.spn::before{content:"↻";position:absolute;left:4px;top:1px;z-index:1;font:700 16px/1 system-ui;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+.p.dk>i{filter:brightness(0)}
+.p.bk{filter:grayscale(.7) brightness(.75)}
+.p.bk::after{content:"⛔";font-size:18px}
+.p.warn{animation:wn .5s ease-in-out infinite alternate}
+@keyframes wn{from{outline:4px solid transparent;outline-offset:-4px}to{outline:4px solid #ff3b30;outline-offset:-4px}}
+@media (prefers-reduced-motion:reduce){.p>i,.p.spn>i{transition:none!important}.p.warn{animation:none;outline:4px solid #ff3b30;outline-offset:-4px}}
+</style></head><body><main>
+<header><h1 data-i="title"></h1><div class="hud"><button class="g" id="coin">🪙 <b id="cn">0</b></button><button class="g" id="snd">🔊</button><button class="g" id="cog">⚙️</button><select id="lang"><option value="en">English</option><option value="es">Español</option><option value="pt">Português (BR)</option><option value="de">Deutsch</option></select></div></header>
+
+<section id="menu">
+ <div class="row"><h2 data-i="levels" style="margin:0"></h2><button class="g" id="toCustom" data-i="custom"></button></div>
+ <div class="tools" style="margin:0 0 10px"><button class="g" id="daily" style="flex:1"></button><button class="g" id="toShop" style="flex:1" data-i="shop"></button></div>
+ <button class="g" id="dch" style="width:100%;margin:0 0 10px;line-height:1.3"></button>
+ <label class="n" style="display:flex;gap:8px;margin:0 0 10px;align-items:center"><input type="checkbox" id="hard"> <span data-i="hard"></span></label>
+ <button id="cont" style="width:100%;margin-bottom:10px"></button>
+ <div class="grid" id="lvls"></div>
+ <p class="n" data-i="priv"></p>
+ <div class="lgf"><button data-lg="privacy" data-i="lg_privacy"></button><button data-lg="terms" data-i="lg_terms"></button><button data-lg="credits" data-i="lg_credits"></button><button data-lg="feedback" data-i="lg_feedback"></button></div><p class="n" id="lgc" style="text-align:center;margin-top:0"></p>
+</section>
+
+<section id="custom" class="hide">
+ <div class="card">
+  <h2 data-i="custom" style="margin-top:0"></h2>
+  <div class="tools" style="margin:0 0 10px"><label class="btn" for="file"><span data-i="img"></span></label><input type="file" id="file" accept="image/*" class="vh"><button class="g" id="cart" type="button" data-i="useArt"></button></div><div class="grid hide" id="agrid"></div>
+  <img id="cthumb" alt="" class="hide" style="width:100%;max-height:160px;object-fit:contain;border-radius:8px">
+  <div class="row"><label for="cr"><span data-i="rows"></span>: <b id="crv">3</b></label><input type="range" id="cr" min="2" max="10" value="3"></div>
+  <div class="row"><label for="cc"><span data-i="cols"></span>: <b id="ccv">3</b></label><input type="range" id="cc" min="2" max="10" value="3"></div>
+  <div class="row"><label for="cs"><span data-i="scr"></span>: <b id="csv">100%</b></label><input type="range" id="cs" min="10" max="100" step="10" value="100"></div>
+  <div class="tools"><button id="cgo" data-i="start"></button><button class="g" id="cback" data-i="back"></button></div>
+  <p class="n" id="cmsg"></p><p class="n" data-i="priv"></p>
+ </div>
+</section>
+
+<section id="shop" class="hide"><div class="row"><h2 data-i="shop" style="margin:0"></h2><button class="g" id="sback" data-i="back"></button></div><div class="card" id="pw"></div><h2 data-i="skins"></h2><div class="grid" id="sk"></div><h2 id="axh"></h2><div class="card" id="ax"></div></section>
+
+<section id="game" class="hide">
+ <div class="bar"><span id="glab" tabindex="-1"></span><span><span data-i="moves"></span>: <b id="gm">0</b></span><span><span data-i="time"></span>: <b id="gt">0:00</b></span><span>🎯 <b id="gs">0</b></span></div>
+ <p class="n" id="gtip" style="margin:0 0 4px"></p><p class="n" id="gbest" style="margin:0 0 8px"></p><div id="board" role="group" aria-describedby="khelp"></div>
+ <div class="tools">
+  <button class="g hide" id="grot">↻</button><button class="g hide" id="ghf">⇋</button><button class="g hide" id="gvf">⇕</button>
+  <button class="g" id="gback" data-i="menu"></button>
+  <button class="g" id="gre" data-i="reshuffle"></button><button class="g" id="gpause" data-i="pause"></button>
+  <button class="g" id="gpv" data-i="preview"></button>
+  <label><input type="checkbox" id="ghint"> <span data-i="hints"></span></label>
+  <button class="g hide" id="gj"></button>
+ </div>
+ <div class="tools" id="pwbar" style="justify-content:center"></div><p class="n" data-i="how"></p><p class="n" id="khelp" data-i="keys"></p>
+ <img id="prev" alt="">
+</section>
+
+<div id="set" role="dialog" aria-modal="true" aria-labelledby="sett"><div class="card"><h2 id="sett" data-i="settings" style="margin-top:0"></h2>
+<label class="row"><span data-i="sndon"></span><input type="checkbox" id="sndc"></label>
+<div class="row"><label for="vs" data-i="sfxv"></label><input type="range" id="vs" min="0" max="100"></div>
+<div class="row"><label for="vm" data-i="musv"></label><input type="range" id="vm" min="0" max="100"></div>
+<label class="row"><span data-i="vib"></span><input type="checkbox" id="vib"></label>
+<label class="row"><span data-i="fx"></span><input type="checkbox" id="fx"></label>
+<div class="lgf" style="margin:4px 0 8px"><button data-lg="privacy" data-i="lg_privacy"></button><button data-lg="terms" data-i="lg_terms"></button><button data-lg="credits" data-i="lg_credits"></button><button data-lg="feedback" data-i="lg_feedback"></button></div>
+<p class="n" data-i="resetinfo" style="margin:4px 0 8px"></p><button class="g" id="rst" data-i="reset" style="width:100%;margin-bottom:8px"></button>
+<button id="setx" data-i="close" style="width:100%"></button></div></div>
+<div id="lgl" role="dialog" aria-modal="true" aria-labelledby="lgt"><div class="card"><h2 id="lgt" style="margin:0 0 8px"></h2><div id="lgb" tabindex="0"></div><div class="tools" id="lgbt" style="justify-content:center;margin-top:10px"></div></div></div>
+<canvas id="cf" style="position:fixed;inset:0;pointer-events:none;z-index:50"></canvas><div id="toast" role="status" aria-live="polite"></div><div id="live" class="vh" role="status" aria-live="polite"></div>
+<div id="pzo" role="dialog" aria-modal="true" aria-labelledby="pzt"><div class="card"><h2 id="pzt" data-i="paused" style="margin-top:0"></h2><div class="tools"><button id="gresume" data-i="resume"></button><button class="g" id="pmenu" data-i="menu"></button></div></div></div>
+<div id="win" role="dialog" aria-modal="true" aria-labelledby="wh"><div class="card">
+ <h2 id="wh" data-i="cleared" style="margin-top:0"></h2>
+ <p id="wstats"></p><p class="n" id="wnote"></p>
+ <div class="tools" style="justify-content:center"><button id="wnext" data-i="next"></button><button class="g" id="wshare" data-i="share"></button><button class="g" id="wmenu" data-i="menu"></button></div>
+</div></div>
+</main>
+<script>
+const T={
+en:{title:"Swap Puzzle",levels:"Levels",custom:"Custom level",priv:"Your image stays on your device. Nothing is uploaded or stored on a server.",img:"Choose image",useArt:"Use a game image",cont:"Continue",bonus:"Time bonus!",shop:"🛍 Shop",skins:"Board themes",daily:"🎁 Daily gift",claimed:"✓ Come back tomorrow",use:"Use",poor:"Not enough coins",nostock:"Out of stock — get more in the shop",gift:"+30 🪙 and a Peek!",pw_fix:"Place a piece",pd_fix:"Puts one wrong piece in its right spot",pw_peek:"Peek",pd_peek:"Shows the full picture for 3 seconds",pw_undo:"Undo",pd_undo:"Takes back your last move",pw_fix3:"Magic wand",pd_fix3:"Places 3 pieces at once",sk_classic:"Classic",sk_ocean:"Ocean",sk_forest:"Forest",hard:"💪 Hard mode: no power-ups (+50% coins)",hardno:"Power-ups are off in hard mode",achs:"🏆 Achievements",streak:"day streak",sk_sunset:"Sunset",sk_mint:"Mint",sk_gold:"Gold",sk_slate:"Slate",ac_first:"First Steps — Clear your first level",ac_ten:"Getting Hooked — Clear 10 levels",ac_fifty:"Puzzle Master — Clear 50 levels",ac_star:"Perfectionist — Earn 3 stars on 10 levels",ac_spin:"Spinner — Clear 3 rotation levels",ac_fast:"Speedster — Earn 3 time bonuses",ac_pure:"Purist — Clear 3 levels in hard mode",ac_str:"On Fire — Reach a 7-day gift streak",ac_end:"Explorer — Clear level 20",ac_coll:"Collector — Own 4 board themes",sk_royal:"Royal",sk_rose:"Rose",ch_lock:"🔒 Locked pieces",ch_blind:"👁 No preview",ch_rot:"↻ Rotation",ch_time:"⏱ Time attack",ch_flip:"🙃 Upside-down",tip_flip:"Some pieces are upside down. Select one and press ↻ to turn it 180°.",ch_mirror:"🪞 Mirrored",tip_mirror:"Some pieces are mirrored. Select one and press ⇇ to flip it.",ch_shift:"↔ Slide rows",tip_shift:"Swipe a piece to slide its whole row or column by one step.",noshift:"Not available on slide levels",ch_flip:"↕ Vertical flip",tip_flip:"Some pieces are flipped upside-down. Select one and press ⇕ to flip it back.",ch_mirror:"⇋ Mirrored",tip_mirror:"Some pieces are mirrored left-right. Select one and press ⇋ to flip it.",tip_rot:"Some pieces are turned. Select one and press ↻ to rotate it (on this grid a turn may be 180°).",ch_mix:"🎲 Any orientation",tip_mix:"Pieces can be turned or flipped any way. Use ↻ ⇋ ⇕ on the selected piece.",new:"New button!",b_r:"↻ rotates the selected piece",b_h:"⇋ flips it left-right",b_v:"⇕ flips it upside-down",selfirst:"Tap a piece first",tip_adj:"Swap pieces that touch each other: up, down, left or right.",tip_jmp:"🌀 Jumps let you swap any two pieces: tap 🌀, then pick the two pieces.",onlyadj:"Only touching pieces can swap",jmpon:"Jump on: pick any two pieces",jmpoff:"Jump off",pw_jump:"Jump ×3",pd_jump:"Adds 3 jumps to this level: swap any two pieces",settings:"⚙️ Settings",sndon:"🔔 Sound",sfxv:"🔊 Effects volume",musv:"🎵 Music volume",vib:"📳 Vibration",fx:"✨ Visual effects",close:"Close",combo:"Combo",pts:"pts",tip_lock:"Locked pieces are already correct and can’t be moved.",tip_blind:"No preview and no hints. Remember the picture!",tip_rot:"Pieces are turned. Select one and press ↻ to rotate it.",tip_time:"Beat the clock for a bonus. If you’re late, you can still finish.",bad:"Couldn’t read that image.",rows:"Rows",cols:"Columns",scr:"Scramble",start:"Start",back:"Back",moves:"Moves",time:"Time",menu:"Menu",reshuffle:"Reshuffle",preview:"Preview",hints:"Show correct pieces",adj:"Adjacent swaps only",how:"Tap a piece, then a touching piece, to swap them (or slide a piece onto a neighbor). Rebuild the picture!",cleared:"Level cleared!",auto:"Next level starting…",next:"Next level",lvl:"Level",pieces:"pieces",pick:"Please choose an image first.",again:"Play again",done:"Custom puzzle solved!"},
+es:{title:"Puzzle de Intercambio",levels:"Niveles",custom:"Nivel personalizado",priv:"Tu imagen se queda en tu dispositivo. No se sube ni se guarda en ningún servidor.",img:"Elegir imagen",useArt:"Usar una imagen del juego",cont:"Continuar",bonus:"¡Bonus de tiempo!",shop:"🛍 Tienda",skins:"Temas del tablero",daily:"🎁 Regalo diario",claimed:"✓ Vuelve mañana",use:"Usar",poor:"Monedas insuficientes",nostock:"Sin existencias: consigue más en la tienda",gift:"¡+30 🪙 y una Mirada!",pw_fix:"Colocar pieza",pd_fix:"Pone una pieza mal colocada en su sitio",pw_peek:"Mirada",pd_peek:"Muestra la imagen completa 3 segundos",pw_undo:"Deshacer",pd_undo:"Revierte tu último movimiento",pw_fix3:"Varita mágica",pd_fix3:"Coloca 3 piezas a la vez",sk_classic:"Clásico",sk_ocean:"Océano",sk_forest:"Bosque",hard:"💪 Modo difícil: sin potenciadores (+50 % de monedas)",hardno:"Los potenciadores están desactivados en modo difícil",achs:"🏆 Logros",streak:"días de racha",sk_sunset:"Atardecer",sk_mint:"Menta",sk_gold:"Oro",sk_slate:"Pizarra",ac_first:"Primeros pasos — Supera tu primer nivel",ac_ten:"Enganchado — Supera 10 niveles",ac_fifty:"Maestro del puzzle — Supera 50 niveles",ac_star:"Perfeccionista — Consigue 3 estrellas en 10 niveles",ac_spin:"Giratorio — Supera 3 niveles de rotación",ac_fast:"Velocista — Consigue 3 bonus de tiempo",ac_pure:"Purista — Supera 3 niveles en modo difícil",ac_str:"En racha — Logra 7 días seguidos de regalo",ac_end:"Explorador — Supera el nivel 20",ac_coll:"Coleccionista — Consigue 4 temas del tablero",sk_royal:"Real",sk_rose:"Rosa",ch_lock:"🔒 Piezas bloqueadas",ch_blind:"👁 Sin vista previa",ch_rot:"↻ Rotación",ch_time:"⏱ Contrarreloj",ch_flip:"🙃 Al revés",tip_flip:"Algunas piezas están boca abajo. Selecciona una y pulsa ↻ para girarla 180°.",ch_mirror:"🪞 Espejo",tip_mirror:"Algunas piezas están en espejo. Selecciona una y pulsa ⇇ para voltearla.",ch_shift:"↔ Deslizar filas",tip_shift:"Desliza una pieza para mover toda su fila o columna un paso.",noshift:"No disponible en niveles de deslizamiento",ch_flip:"↕ Volteo vertical",tip_flip:"Algunas piezas están volteadas boca abajo. Selecciona una y pulsa ⇕ para voltearla.",ch_mirror:"⇋ Espejo",tip_mirror:"Algunas piezas están en espejo izquierda-derecha. Selecciona una y pulsa ⇋ para voltearla.",tip_rot:"Algunas piezas están giradas. Selecciona una y pulsa ↻ para girarla (en esta cuadrícula el giro puede ser de 180°).",ch_mix:"🎲 Cualquier orientación",tip_mix:"Las piezas pueden estar giradas o volteadas de cualquier forma. Usa ↻ ⇋ ⇕ en la pieza seleccionada.",new:"¡Botón nuevo!",b_r:"↻ gira la pieza seleccionada",b_h:"⇋ la voltea izquierda-derecha",b_v:"⇕ la voltea arriba-abajo",selfirst:"Primero toca una pieza",tip_adj:"Intercambia piezas que se tocan: arriba, abajo, izquierda o derecha.",tip_jmp:"🌀 Los saltos permiten intercambiar dos piezas cualesquiera: toca 🌀 y elige las dos piezas.",onlyadj:"Solo se pueden intercambiar piezas que se tocan",jmpon:"Salto activado: elige dos piezas cualesquiera",jmpoff:"Salto desactivado",pw_jump:"Salto ×3",pd_jump:"Añade 3 saltos a este nivel: intercambia dos piezas cualesquiera",settings:"⚙️ Ajustes",sndon:"🔔 Sonido",sfxv:"🔊 Volumen de efectos",musv:"🎵 Volumen de música",vib:"📳 Vibración",fx:"✨ Efectos visuales",close:"Cerrar",combo:"Combo",pts:"pts",tip_lock:"Las piezas bloqueadas ya están bien y no se pueden mover.",tip_blind:"Sin vista previa ni ayudas. ¡Recuerda la imagen!",tip_rot:"Las piezas están giradas. Selecciona una y pulsa ↻ para girarla.",tip_time:"Gana al reloj para un bonus. Si llegas tarde, aún puedes terminar.",bad:"No se pudo leer esa imagen.",rows:"Filas",cols:"Columnas",scr:"Desorden",start:"Empezar",back:"Volver",moves:"Movimientos",time:"Tiempo",menu:"Menú",reshuffle:"Remezclar",preview:"Vista previa",hints:"Mostrar piezas correctas",adj:"Solo intercambiar piezas vecinas",how:"Toca una pieza y luego otra que la toque para intercambiarlas (o desliza una pieza hacia una vecina). ¡Reconstruye la imagen!",cleared:"¡Nivel superado!",auto:"Empieza el siguiente nivel…",next:"Siguiente nivel",lvl:"Nivel",pieces:"piezas",pick:"Primero elige una imagen.",again:"Jugar otra vez",done:"¡Puzzle personalizado resuelto!"},
+pt:{title:"Quebra-Cabeça de Troca",levels:"Fases",custom:"Fase personalizada",priv:"Sua imagem fica no seu dispositivo. Nada é enviado ou armazenado em servidor.",img:"Escolher imagem",useArt:"Usar uma imagem do jogo",cont:"Continuar",bonus:"Bônus de tempo!",shop:"🛍 Loja",skins:"Temas do tabuleiro",daily:"🎁 Presente diário",claimed:"✓ Volte amanhã",use:"Usar",poor:"Moedas insuficientes",nostock:"Sem estoque: pegue mais na loja",gift:"+30 🪙 e uma Espiada!",pw_fix:"Colocar peça",pd_fix:"Coloca uma peça errada no lugar certo",pw_peek:"Espiada",pd_peek:"Mostra a imagem completa por 3 segundos",pw_undo:"Desfazer",pd_undo:"Desfaz sua última jogada",pw_fix3:"Varinha mágica",pd_fix3:"Coloca 3 peças de uma vez",sk_classic:"Clássico",sk_ocean:"Oceano",sk_forest:"Floresta",hard:"💪 Modo difícil: sem power-ups (+50% de moedas)",hardno:"Os power-ups ficam desativados no modo difícil",achs:"🏆 Conquistas",streak:"dias seguidos",sk_sunset:"Pôr do sol",sk_mint:"Menta",sk_gold:"Ouro",sk_slate:"Ardósia",ac_first:"Primeiros passos — Conclua sua primeira fase",ac_ten:"Viciado — Conclua 10 fases",ac_fifty:"Mestre do quebra-cabeça — Conclua 50 fases",ac_star:"Perfeccionista — Ganhe 3 estrelas em 10 fases",ac_spin:"Giratório — Conclua 3 fases de rotação",ac_fast:"Velocista — Ganhe 3 bônus de tempo",ac_pure:"Purista — Conclua 3 fases no modo difícil",ac_str:"Pegando fogo — Alcance 7 dias seguidos de presente",ac_end:"Explorador — Conclua a fase 20",ac_coll:"Colecionador — Tenha 4 temas de tabuleiro",sk_royal:"Real",sk_rose:"Rosa",ch_lock:"🔒 Peças travadas",ch_blind:"👁 Sem prévia",ch_rot:"↻ Rotação",ch_time:"⏱ Contra o tempo",ch_flip:"🙃 De cabeça para baixo",tip_flip:"Algumas peças estão de cabeça para baixo. Selecione uma e toque em ↻ para girá-la 180°.",ch_mirror:"🪞 Espelhado",tip_mirror:"Algumas peças estão espelhadas. Selecione uma e toque em ⇇ para invertê-la.",ch_shift:"↔ Deslizar linhas",tip_shift:"Deslize uma peça para mover a linha ou coluna inteira um passo.",noshift:"Indisponível em fases de deslizamento",ch_flip:"↕ Inversão vertical",tip_flip:"Algumas peças estão invertidas de cabeça para baixo. Selecione uma e toque em ⇕ para invertê-la.",ch_mirror:"⇋ Espelhado",tip_mirror:"Algumas peças estão espelhadas esquerda-direita. Selecione uma e toque em ⇋ para invertê-la.",tip_rot:"Algumas peças estão giradas. Selecione uma e toque em ↻ para girá-la (nesta grade o giro pode ser de 180°).",ch_mix:"🎲 Qualquer orientação",tip_mix:"As peças podem estar giradas ou invertidas de qualquer jeito. Use ↻ ⇋ ⇕ na peça selecionada.",new:"Botão novo!",b_r:"↻ gira a peça selecionada",b_h:"⇋ inverte esquerda-direita",b_v:"⇕ inverte cima-baixo",selfirst:"Toque em uma peça primeiro",tip_adj:"Troque peças que se tocam: acima, abaixo, à esquerda ou à direita.",tip_jmp:"🌀 Os saltos permitem trocar duas peças quaisquer: toque em 🌀 e escolha as duas peças.",onlyadj:"Só é possível trocar peças que se tocam",jmpon:"Salto ativado: escolha duas peças quaisquer",jmpoff:"Salto desativado",pw_jump:"Salto ×3",pd_jump:"Adiciona 3 saltos a esta fase: troque duas peças quaisquer",settings:"⚙️ Configurações",sndon:"🔔 Som",sfxv:"🔊 Volume dos efeitos",musv:"🎵 Volume da música",vib:"📳 Vibração",fx:"✨ Efeitos visuais",close:"Fechar",combo:"Combo",pts:"pts",tip_lock:"As peças travadas já estão certas e não podem ser movidas.",tip_blind:"Sem prévia e sem dicas. Lembre-se da imagem!",tip_rot:"As peças estão giradas. Selecione uma e toque em ↻ para girá-la.",tip_time:"Vença o relógio para ganhar um bônus. Se atrasar, ainda pode terminar.",bad:"Não foi possível ler essa imagem.",rows:"Linhas",cols:"Colunas",scr:"Embaralhamento",start:"Começar",back:"Voltar",moves:"Movimentos",time:"Tempo",menu:"Menu",reshuffle:"Embaralhar de novo",preview:"Prévia",hints:"Mostrar peças corretas",adj:"Trocar só peças vizinhas",how:"Toque em uma peça e depois em uma vizinha para trocá-las (ou deslize uma peça para uma vizinha). Monte a imagem!",cleared:"Fase concluída!",auto:"A próxima fase vai começar…",next:"Próxima fase",lvl:"Fase",pieces:"peças",pick:"Escolha uma imagem primeiro.",again:"Jogar de novo",done:"Quebra-cabeça personalizado resolvido!"},
+de:{title:"Tausch-Puzzle",levels:"Level",custom:"Eigenes Level",priv:"Dein Bild bleibt auf deinem Gerät. Es wird nichts hochgeladen oder auf einem Server gespeichert.",img:"Bild wählen",useArt:"Spielbild verwenden",cont:"Weiter",bonus:"Zeitbonus!",shop:"🛍 Shop",skins:"Brett-Designs",daily:"🎁 Tagesgeschenk",claimed:"✓ Komm morgen wieder",use:"Nutzen",poor:"Nicht genug Münzen",nostock:"Ausverkauft – hol mehr im Shop",gift:"+30 🪙 und ein Blick!",pw_fix:"Teil setzen",pd_fix:"Setzt ein falsches Teil an die richtige Stelle",pw_peek:"Blick",pd_peek:"Zeigt das ganze Bild 3 Sekunden lang",pw_undo:"Rückgängig",pd_undo:"Macht deinen letzten Zug rückgängig",pw_fix3:"Zauberstab",pd_fix3:"Setzt 3 Teile auf einmal",sk_classic:"Klassisch",sk_ocean:"Ozean",sk_forest:"Wald",sk_royal:"Königlich",sk_rose:"Rosé",hard:"💪 Harter Modus: keine Power-ups (+50 % Münzen)",hardno:"Im harten Modus sind Power-ups aus",achs:"🏆 Erfolge",streak:"Tage in Folge",sk_sunset:"Sonnenuntergang",sk_mint:"Minze",sk_gold:"Gold",sk_slate:"Schiefer",ac_first:"Erste Schritte — Schließe dein erstes Level ab",ac_ten:"Angefixt — Schließe 10 Level ab",ac_fifty:"Puzzle-Meister — Schließe 50 Level ab",ac_star:"Perfektionist — Hol 3 Sterne in 10 Level",ac_spin:"Dreher — Schließe 3 Dreh-Level ab",ac_fast:"Blitzschnell — Hol 3 Zeitboni",ac_pure:"Purist — Schließe 3 Level im harten Modus ab",ac_str:"Auf Feuer — Erreiche 7 Tage in Folge beim Geschenk",ac_end:"Entdecker — Schließe Level 20 ab",ac_coll:"Sammler — Besitze 4 Brett-Designs",ch_lock:"🔒 Gesperrte Teile",ch_blind:"👁 Keine Vorschau",ch_rot:"↻ Drehen",ch_time:"⏱ Zeitrennen",ch_flip:"🙃 Kopfüber",tip_flip:"Manche Teile stehen auf dem Kopf. Wähle eins und tippe auf ↻, um es um 180° zu drehen.",ch_mirror:"🪞 Gespiegelt",tip_mirror:"Manche Teile sind gespiegelt. Wähle eins und tippe auf ⇇, um es umzudrehen.",ch_shift:"↔ Reihen schieben",tip_shift:"Wische über ein Teil, um die ganze Zeile oder Spalte um einen Schritt zu verschieben.",noshift:"In Schiebe-Leveln nicht verfügbar",ch_flip:"↕ Vertikal gekippt",tip_flip:"Manche Teile sind auf den Kopf gekippt. Wähle eins und tippe auf ⇕, um es zurückzukippen.",ch_mirror:"⇋ Gespiegelt",tip_mirror:"Manche Teile sind seitenverkehrt. Wähle eins und tippe auf ⇋, um es umzudrehen.",tip_rot:"Manche Teile sind gedreht. Wähle eins und tippe auf ↻, um es zu drehen (bei diesem Raster ggf. um 180°).",ch_mix:"🎲 Beliebige Lage",tip_mix:"Teile können beliebig gedreht oder gespiegelt sein. Nutze ↻ ⇋ ⇕ beim gewählten Teil.",new:"Neue Taste!",b_r:"↻ dreht das gewählte Teil",b_h:"⇋ spiegelt es links-rechts",b_v:"⇕ spiegelt es oben-unten",selfirst:"Tippe zuerst ein Teil an",tip_adj:"Tausche Teile, die sich berühren: oben, unten, links oder rechts.",tip_jmp:"🌀 Mit Sprüngen kannst du zwei beliebige Teile tauschen: tippe auf 🌀 und wähle die zwei Teile.",onlyadj:"Nur Teile, die sich berühren, lassen sich tauschen",jmpon:"Sprung an: wähle zwei beliebige Teile",jmpoff:"Sprung aus",pw_jump:"Sprung ×3",pd_jump:"Fügt diesem Level 3 Sprünge hinzu: tausche zwei beliebige Teile",settings:"⚙️ Einstellungen",sndon:"🔔 Ton",sfxv:"🔊 Effektlautstärke",musv:"🎵 Musiklautstärke",vib:"📳 Vibration",fx:"✨ Visuelle Effekte",close:"Schließen",combo:"Kombo",pts:"Pkt",tip_lock:"Gesperrte Teile sind schon richtig und lassen sich nicht bewegen.",tip_blind:"Keine Vorschau, keine Hilfen. Merk dir das Bild!",tip_rot:"Die Teile sind gedreht. Wähle eins und tippe auf ↻, um es zu drehen.",tip_time:"Schlage die Uhr für einen Bonus. Wenn du zu spät bist, kannst du trotzdem fertig werden.",bad:"Das Bild konnte nicht gelesen werden.",rows:"Zeilen",cols:"Spalten",scr:"Durchmischung",start:"Start",back:"Zurück",moves:"Züge",time:"Zeit",menu:"Menü",reshuffle:"Neu mischen",preview:"Vorschau",hints:"Richtige Teile zeigen",adj:"Nur Nachbarteile tauschen",how:"Tippe ein Teil und dann ein berührendes Teil an, um sie zu tauschen (oder schiebe ein Teil auf ein Nachbarteil). Setze das Bild wieder zusammen!",cleared:"Level geschafft!",auto:"Das nächste Level startet…",next:"Nächstes Level",lvl:"Level",pieces:"Teile",pick:"Bitte zuerst ein Bild wählen.",again:"Nochmal spielen",done:"Eigenes Puzzle gelöst!"}};
+Object.assign(T.en,{pause:"⏸ Pause",resume:"▶ Resume",paused:"Paused",reset:"Reset all progress",resetinfo:"Erases coins, levels, power-ups, skins, achievements, streaks and best scores. Sound and language settings stay.",resetsure:"Tap again to erase everything",resetdone:"Progress reset",best:"Best",newbest:"New best!",keys:"Keyboard: arrow keys move, Enter or Space selects a piece, Shift + arrows swaps it (or slides a row or column in slide levels), R, H and V turn or flip, P pauses.",a_board:"Puzzle board, {r} rows by {c} columns",a_tile:"Row {r}, column {c}: piece {p}, belongs at row {pr}, column {pc}",a_ok:"in place",a_rot:"turned",a_mir:"mirrored",a_flip:"flipped",a_locked:"locked",a_swap:"Swapped. {n} of {m} pieces in place.",langl:"Language",a_coin:"Shop, {n} coins",a_snd:"Sound",a_set:"Settings",a_jmp:"Jump: swap any two pieces, {n} left",a_art:"Game image"});
+Object.assign(T.es,{pause:"⏸ Pausa",resume:"▶ Continuar",paused:"En pausa",reset:"Reiniciar todo el progreso",resetinfo:"Borra monedas, niveles, potenciadores, estilos, logros, rachas y mejores marcas. Los ajustes de sonido e idioma se conservan.",resetsure:"Toca otra vez para borrar todo",resetdone:"Progreso reiniciado",best:"Mejor",newbest:"¡Nuevo récord!",keys:"Teclado: las flechas mueven, Intro o Espacio selecciona una pieza, Mayús + flechas la intercambia (o desliza una fila o columna en niveles de deslizar), R, H y V giran o voltean, P pausa.",a_board:"Tablero del puzzle, {r} filas por {c} columnas",a_tile:"Fila {r}, columna {c}: pieza {p}, va en la fila {pr}, columna {pc}",a_ok:"en su lugar",a_rot:"girada",a_mir:"en espejo",a_flip:"volteada",a_locked:"bloqueada",a_swap:"Intercambiadas. {n} de {m} piezas en su lugar.",langl:"Idioma",a_coin:"Tienda, {n} monedas",a_snd:"Sonido",a_set:"Ajustes",a_jmp:"Salto: intercambia dos piezas cualesquiera, quedan {n}",a_art:"Imagen del juego"});
+Object.assign(T.pt,{pause:"⏸ Pausar",resume:"▶ Continuar",paused:"Pausado",reset:"Zerar todo o progresso",resetinfo:"Apaga moedas, fases, power-ups, temas, conquistas, sequências e melhores marcas. As configurações de som e idioma continuam.",resetsure:"Toque de novo para apagar tudo",resetdone:"Progresso zerado",best:"Melhor",newbest:"Novo recorde!",keys:"Teclado: as setas movem, Enter ou Espaço seleciona uma peça, Shift + setas troca a peça (ou desliza uma linha ou coluna nas fases de deslizar), R, H e V giram ou espelham, P pausa.",a_board:"Tabuleiro do quebra-cabeça, {r} linhas por {c} colunas",a_tile:"Linha {r}, coluna {c}: peça {p}, pertence à linha {pr}, coluna {pc}",a_ok:"no lugar",a_rot:"girada",a_mir:"espelhada",a_flip:"invertida",a_locked:"bloqueada",a_swap:"Trocadas. {n} de {m} peças no lugar.",langl:"Idioma",a_coin:"Loja, {n} moedas",a_snd:"Som",a_set:"Configurações",a_jmp:"Salto: troque duas peças quaisquer, restam {n}",a_art:"Imagem do jogo"});
+Object.assign(T.de,{pause:"⏸ Pause",resume:"▶ Weiter",paused:"Pausiert",reset:"Gesamten Fortschritt zurücksetzen",resetinfo:"Löscht Münzen, Level, Power-ups, Designs, Erfolge, Serien und Bestwerte. Ton- und Spracheinstellungen bleiben.",resetsure:"Nochmal tippen, um alles zu löschen",resetdone:"Fortschritt zurückgesetzt",best:"Bestwert",newbest:"Neuer Bestwert!",keys:"Tastatur: Pfeiltasten bewegen, Eingabe oder Leertaste wählt ein Teil, Umschalt + Pfeile tauscht es (oder verschiebt eine Zeile oder Spalte in Schiebe-Leveln), R, H und V drehen oder spiegeln, P pausiert.",a_board:"Puzzlebrett, {r} Zeilen mal {c} Spalten",a_tile:"Zeile {r}, Spalte {c}: Teil {p}, gehört in Zeile {pr}, Spalte {pc}",a_ok:"an der richtigen Stelle",a_rot:"gedreht",a_mir:"gespiegelt",a_flip:"gekippt",a_locked:"gesperrt",a_swap:"Getauscht. {n} von {m} Teilen an der richtigen Stelle.",langl:"Sprache",a_coin:"Shop, {n} Münzen",a_snd:"Ton",a_set:"Einstellungen",a_jmp:"Sprung: tausche zwei beliebige Teile, noch {n}",a_art:"Spielbild"});
+Object.assign(T.en,{mu_spin:"Spinners",mu_dark:"Blackouts",mu_block:"Blockers",mu_new:"New twist:",tip_spin:"Some pieces keep spinning until they reach their correct spot, then they stop.",tip_dark:"Squares go dark for a moment, then light up again. Remember what you saw!",tip_block:"Watch for ⛔: blocked spots can’t be touched for a few seconds.",blkmsg:"Blocked for a moment",a_spin:"spinning",a_dark:"dark",a_blk:"blocked",chapter:"🏅 Chapter {n} complete! +{c} 🪙",ac_c100:"Centurion — Complete 100 levels",ac_c250:"Mountaineer — Complete 250 levels",ac_c500:"Legend — Complete 500 levels",ac_sp:"Dizzy — Clear 3 Spinner levels",ac_dk:"Night Owl — Clear 3 Blackout levels",ac_bk:"Roadblock Runner — Clear 3 Blocker levels"});
+Object.assign(T.es,{mu_spin:"Giratorias",mu_dark:"Apagones",mu_block:"Bloqueos",mu_new:"Nuevo giro:",tip_spin:"Algunas piezas giran sin parar hasta llegar a su lugar correcto; entonces se detienen.",tip_dark:"Las casillas se oscurecen un momento y luego vuelven a iluminarse. ¡Recuerda lo que viste!",tip_block:"Cuidado con ⛔: los lugares bloqueados no se pueden tocar durante unos segundos.",blkmsg:"Bloqueado un momento",a_spin:"girando",a_dark:"oscura",a_blk:"bloqueada",chapter:"🏅 ¡Capítulo {n} completado! +{c} 🪙",ac_c100:"Centurión — Completa 100 niveles",ac_c250:"Montañista — Completa 250 niveles",ac_c500:"Leyenda — Completa 500 niveles",ac_sp:"Mareado — Supera 3 niveles de Giratorias",ac_dk:"Búho nocturno — Supera 3 niveles de Apagones",ac_bk:"Saltabloqueos — Supera 3 niveles de Bloqueos"});
+Object.assign(T.pt,{mu_spin:"Giratórias",mu_dark:"Apagões",mu_block:"Bloqueios",mu_new:"Nova reviravolta:",tip_spin:"Algumas peças ficam girando até chegarem ao lugar certo; aí elas param.",tip_dark:"As casas escurecem por um instante e depois acendem de novo. Lembre do que viu!",tip_block:"Fique de olho no ⛔: lugares bloqueados não podem ser tocados por alguns segundos.",blkmsg:"Bloqueado por um instante",a_spin:"girando",a_dark:"escura",a_blk:"bloqueada",chapter:"🏅 Capítulo {n} concluído! +{c} 🪙",ac_c100:"Centurião — Complete 100 fases",ac_c250:"Alpinista — Complete 250 fases",ac_c500:"Lenda — Complete 500 fases",ac_sp:"Tonto — Passe 3 fases de Giratórias",ac_dk:"Coruja — Passe 3 fases de Apagões",ac_bk:"Furador de bloqueios — Passe 3 fases de Bloqueios"});
+Object.assign(T.de,{mu_spin:"Kreisel",mu_dark:"Blackouts",mu_block:"Sperren",mu_new:"Neue Wendung:",tip_spin:"Manche Teile drehen sich, bis sie am richtigen Platz sind – dann bleiben sie stehen.",tip_dark:"Felder werden kurz dunkel und leuchten dann wieder auf. Merk dir, was du gesehen hast!",tip_block:"Achte auf ⛔: gesperrte Felder lassen sich ein paar Sekunden nicht berühren.",blkmsg:"Kurz gesperrt",a_spin:"dreht sich",a_dark:"dunkel",a_blk:"gesperrt",chapter:"🏅 Kapitel {n} geschafft! +{c} 🪙",ac_c100:"Zenturio — Schließe 100 Level ab",ac_c250:"Bergsteiger — Schließe 250 Level ab",ac_c500:"Legende — Schließe 500 Level ab",ac_sp:"Schwindelig — Schließe 3 Kreisel-Level ab",ac_dk:"Nachteule — Schließe 3 Blackout-Level ab",ac_bk:"Hindernisläufer — Schließe 3 Sperren-Level ab"});
+Object.assign(T.en,{lg_privacy:"Privacy Policy",lg_terms:"Terms of Use",lg_credits:"Credits & licenses",lg_accept:"Accept & play",lg_back:"Back",lg_note:"Legal documents are provided in English.",lg_welcome:"Welcome to Swap Puzzle! Your progress is saved on this device only. There are no accounts, ads or tracking. By tapping “Accept & play” you agree to the Terms of Use and confirm you have read the Privacy Policy."});
+Object.assign(T.es,{lg_privacy:"Política de privacidad",lg_terms:"Condiciones de uso",lg_credits:"Créditos y licencias",lg_accept:"Aceptar y jugar",lg_back:"Atrás",lg_note:"Los documentos legales se ofrecen en inglés.",lg_welcome:"¡Bienvenido a Swap Puzzle! Tu progreso se guarda solo en este dispositivo. No hay cuentas, anuncios ni rastreo. Al tocar «Aceptar y jugar» aceptas las Condiciones de uso y confirmas que has leído la Política de privacidad."});
+Object.assign(T.pt,{lg_privacy:"Política de Privacidade",lg_terms:"Termos de Uso",lg_credits:"Créditos e licenças",lg_accept:"Aceitar e jogar",lg_back:"Voltar",lg_note:"Os documentos legais estão disponíveis em inglês.",lg_welcome:"Bem-vindo ao Swap Puzzle! Seu progresso é salvo apenas neste dispositivo. Não há contas, anúncios nem rastreamento. Ao tocar em “Aceitar e jogar”, você concorda com os Termos de Uso e confirma que leu a Política de Privacidade."});
+Object.assign(T.de,{lg_privacy:"Datenschutzerklärung",lg_terms:"Nutzungsbedingungen",lg_credits:"Danksagungen und Lizenzen",lg_accept:"Akzeptieren und spielen",lg_back:"Zurück",lg_note:"Die rechtlichen Dokumente liegen auf Englisch vor.",lg_welcome:"Willkommen bei Swap Puzzle! Dein Fortschritt wird nur auf diesem Gerät gespeichert. Es gibt keine Konten, keine Werbung und kein Tracking. Mit „Akzeptieren und spielen“ stimmst du den Nutzungsbedingungen zu und bestätigst, die Datenschutzerklärung gelesen zu haben."});
+Object.assign(T.en,{dc:"Daily challenge",dc_done:"Daily challenge complete!",dc_doneb:"Done today",dc_replay:"tap to replay",dc_streak:"🔥 {n}-day streak",dc_again:"Already counted today. This run is just for fun.",share:"📤 Share",sh_copied:"Copied! Paste it anywhere to share.",sh_manual:"Copy this text to share it:",lg_feedback:"Report a problem",fb_intro:"Something not working? Email us and we’ll look into it. Your email app opens with a short technical summary (game version, level, language, browser) that you can read and edit before sending. Nothing is sent unless you press send.",fb_open:"✉️ Open email app",fb_copy_email:"Copy email address",fb_copy_info:"Copy technical details",fb_copied:"Copied",ac_d10:"Regular — Finish 10 daily challenges",ac_d7:"Weekly Habit — Keep a 7-day daily streak",ac_d30:"Unstoppable — Keep a 30-day daily streak"});
+Object.assign(T.es,{dc:"Reto diario",dc_done:"¡Reto diario completado!",dc_doneb:"Hecho hoy",dc_replay:"toca para repetir",dc_streak:"🔥 Racha de {n} días",dc_again:"Ya contó hoy. Esta partida es solo por diversión.",share:"📤 Compartir",sh_copied:"¡Copiado! Pégalo donde quieras para compartirlo.",sh_manual:"Copia este texto para compartirlo:",lg_feedback:"Informar de un problema",fb_intro:"¿Algo no funciona? Escríbenos y lo revisaremos. Se abrirá tu app de correo con un breve resumen técnico (versión del juego, nivel, idioma, navegador) que puedes leer y editar antes de enviar. No se envía nada hasta que pulses enviar.",fb_open:"✉️ Abrir app de correo",fb_copy_email:"Copiar dirección de correo",fb_copy_info:"Copiar detalles técnicos",fb_copied:"Copiado",ac_d10:"Constante — Completa 10 retos diarios",ac_d7:"Hábito semanal — Mantén una racha diaria de 7 días",ac_d30:"Imparable — Mantén una racha diaria de 30 días"});
+Object.assign(T.pt,{dc:"Desafio diário",dc_done:"Desafio diário concluído!",dc_doneb:"Feito hoje",dc_replay:"toque para repetir",dc_streak:"🔥 Sequência de {n} dias",dc_again:"Já contou hoje. Esta partida é só por diversão.",share:"📤 Compartilhar",sh_copied:"Copiado! Cole onde quiser para compartilhar.",sh_manual:"Copie este texto para compartilhar:",lg_feedback:"Relatar um problema",fb_intro:"Algo não está funcionando? Envie um e-mail e vamos verificar. Seu app de e-mail abrirá com um breve resumo técnico (versão do jogo, fase, idioma, navegador) que você pode ler e editar antes de enviar. Nada é enviado até você tocar em enviar.",fb_open:"✉️ Abrir app de e-mail",fb_copy_email:"Copiar endereço de e-mail",fb_copy_info:"Copiar detalhes técnicos",fb_copied:"Copiado",ac_d10:"Frequente — Conclua 10 desafios diários",ac_d7:"Hábito semanal — Mantenha 7 dias seguidos de desafio diário",ac_d30:"Imparável — Mantenha 30 dias seguidos de desafio diário"});
+Object.assign(T.de,{dc:"Tagesrätsel",dc_done:"Tagesrätsel geschafft!",dc_doneb:"Heute erledigt",dc_replay:"tippen zum Wiederholen",dc_streak:"🔥 {n} Tage in Folge",dc_again:"Heute schon gewertet. Dieser Durchgang ist nur zum Spaß.",share:"📤 Teilen",sh_copied:"Kopiert! Füge es überall ein, um es zu teilen.",sh_manual:"Kopiere diesen Text, um ihn zu teilen:",lg_feedback:"Problem melden",fb_intro:"Etwas funktioniert nicht? Schreib uns, wir sehen es uns an. Deine E-Mail-App öffnet sich mit einer kurzen technischen Zusammenfassung (Spielversion, Level, Sprache, Browser), die du vor dem Senden lesen und ändern kannst. Es wird nichts gesendet, bevor du auf Senden tippst.",fb_open:"✉️ E-Mail-App öffnen",fb_copy_email:"E-Mail-Adresse kopieren",fb_copy_info:"Technische Details kopieren",fb_copied:"Kopiert",ac_d10:"Stammgast — Schließe 10 Tagesrätsel ab",ac_d7:"Wochenroutine — Halte eine 7-Tage-Serie im Tagesrätsel",ac_d30:"Unaufhaltsam — Halte eine 30-Tage-Serie im Tagesrätsel"});
+const $=s=>document.querySelector(s);
+const ld=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let lang=ld('sp_lang');if(!T[lang]){const n=(navigator.language||'en').slice(0,2);lang=T[n]?n:'en'}
+const t=k=>T[lang][k];
+const W=800,H=600;
+// ---- original procedural artwork (no external images) ----
+const G=(c,s)=>{const l=c.createLinearGradient(0,0,0,H);s.forEach((x,i)=>l.addColorStop(i/(s.length-1),x));c.fillStyle=l;c.fillRect(0,0,W,H)};
+const C=(c,x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+const mt=(c,base,amp,f,k,ph)=>{c.fillStyle=f;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=10)c.lineTo(x,base-amp*Math.abs(Math.sin(x/k+ph))-amp/3*Math.sin(x/(k/3)));c.lineTo(W,H);c.fill()};
+const arts=[
+c=>{G(c,['#ffcf6b','#ff7a45','#7b2d8e']);C(c,540,330,90,'#fff3b0');mt(c,430,60,'#5a1e6e',90,1);mt(c,500,50,'#35124a',70,2);mt(c,580,40,'#1d0a2c',50,0)},
+c=>{G(c,['#0b1b3a','#27407a','#7aa0d8']);for(let i=0;i<70;i++)C(c,(i*377)%W,(i*131)%300,1+i%3,'#fff');C(c,160,110,40,'#f3f0d8');mt(c,420,150,'#e8eef7',130,0.5);mt(c,500,90,'#4b6aa3',100,2);mt(c,590,50,'#1c2c52',60,1)},
+c=>{G(c,['#7fd6ff','#d6f3ff','#1b6fa8','#0b3d66']);c.fillStyle='#1b6fa8';c.fillRect(0,300,W,300);for(let r=0;r<12;r++){c.strokeStyle=`hsl(${190+r*4},70%,${60-r*2}%)`;c.lineWidth=4;c.beginPath();for(let x=0;x<=W;x+=8)c.lineTo(x,320+r*24+10*Math.sin(x/40+r));c.stroke()}C(c,640,120,50,'#ffe27a');c.fillStyle='#fff';c.beginPath();c.moveTo(250,290);c.lineTo(250,180);c.lineTo(340,290);c.fill();c.fillStyle='#b5342c';c.fillRect(230,290,130,22)},
+c=>{G(c,['#fff6e0','#ffe0c2']);const cl=['#e63946','#f4a261','#2a9d8f','#264653','#e9c46a','#8e5ea2'];for(let i=0;i<46;i++){C(c,(i*173)%W,(i*97)%H,20+(i*37)%90,cl[i%6]+'cc')}c.strokeStyle='#22201c';c.lineWidth=6;for(let i=0;i<8;i++){c.beginPath();c.arc(400,300,40+i*38,i,i+2.4);c.stroke()}},
+c=>{G(c,['#1a1040','#c2418d','#ff9966']);C(c,400,300,70,'#ffd29c');for(let i=0;i<18;i++){const x=i*48+((i*29)%20),h=120+(i*83)%220;c.fillStyle=i%2?'#120a2a':'#1e1240';c.fillRect(x,H-h,44,h);for(let y=H-h+14;y<H-10;y+=26)for(let w=x+6;w<x+38;w+=14)if((w*y)%7<3){c.fillStyle='#ffd966';c.fillRect(w,y,7,11)}}},
+c=>{G(c,['#bfe9a8','#4aa05a','#1d5a3a']);for(let i=0;i<14;i++){const x=i*62+20,b=300+(i*53)%260,h=140+(i*41)%120;c.fillStyle='#5b3a21';c.fillRect(x-6,b-30,12,60);for(let k=0;k<3;k++){c.fillStyle=`hsl(${130+k*10+i*3},55%,${24+k*8}%)`;c.beginPath();c.moveTo(x,b-h+k*45);c.lineTo(x-45+k*8,b-30-(2-k)*10);c.lineTo(x+45-k*8,b-30-(2-k)*10);c.fill()}}C(c,120,90,45,'#fff7c2')},
+c=>{G(c,['#06141f','#0d3a4a','#0e7c7b']);for(let i=0;i<9;i++){c.strokeStyle=`hsla(${160+i*14},90%,60%,.55)`;c.lineWidth=18-i;c.beginPath();for(let x=0;x<=W;x+=8)c.lineTo(x,120+i*38+55*Math.sin(x/110+i*0.8));c.stroke()}for(let i=0;i<60;i++)C(c,(i*251)%W,(i*79)%H,1+i%2,'#fff')},
+c=>{G(c,['#fde8f1','#c7e6ff']);const n=9;for(let y=0;y<n;y++)for(let x=0;x<12;x++){const h=(x*31+y*47)%360;c.fillStyle=`hsl(${h},70%,${55+((x+y)%3)*8}%)`;if((x+y)%2){c.beginPath();c.moveTo(x*67,y*67+67);c.lineTo(x*67+33,y*67);c.lineTo(x*67+67,y*67+67);c.fill()}else c.fillRect(x*67+8,y*67+8,50,50)}}
+];
+// level setup: [rows, cols, scramble%]
+const LV=[[2,2,60],[3,3,60],[3,3,100],[3,4,100],[4,4,70],[4,5,100],[5,6,100],[6,8,100]];
+const cache=[];
+// endless levels: every one is solvable (any piece can always be swapped; locked pieces are pre-solved; timers are soft)
+const CH=['classic','lock','blind','rot','time'];
+const SZ=[[2,2],[2,3],[3,3],[3,4],[4,4],[4,5],[5,5],[5,6],[6,6],[6,8]];
+const UC={rot:['r'],mirror:['h'],flip:['v'],mix:['r','h','v']};
+function jl(){if(S.jmp&&!P.learn.j){P.learn.j=1;psave();setTimeout(()=>toast(t('tip_jmp')),(S.nw&&S.nw.length)?3200:700)}}
+function conn(){const n=S.r*S.c,fr=[];for(let p=0;p<n;p++)if(!S.lk.includes(p))fr.push(p);const seen=new Set([fr[0]]),q=[fr[0]];while(q.length){const p=q.pop();[p-S.c,p+S.c,p%S.c?p-1:-1,(p+1)%S.c?p+1:-1].forEach(x=>{if(x>=0&&x<n&&!S.lk.includes(x)&&!seen.has(x)){seen.add(x);q.push(x)}})}return seen.size==fr.length}
+function jmpUI(){const b=$('#gj');b.setAttribute('aria-label',tf('a_jmp',{n:S.jmp}));b.setAttribute('aria-pressed',S.jm?'true':'false');b.textContent='🌀 '+S.jmp;b.classList.toggle('hide',!S.jmp);b.classList.toggle('pulse',!!S.jm)}
+$('#gj').onclick=()=>{if(S.won||!S.jmp)return;S.jm=!S.jm;sfx(S.jm?'jump':'tap');render();toast(S.jm?t('jmpon'):t('jmpoff'))};
+function oriOK(id){const r=S.rot[id]%4,x=S.mir[id]?1:0,y=S.mirv[id]?1:0;return(r==0&&!x&&!y)||(r==2&&x&&y)}
+function learn(){const nw=(UC[S.ch]||[]).filter(x=>!P.learn[x]);S.nw=nw;if(nw.length){nw.forEach(x=>P.learn[x]=1);psave();setTimeout(()=>{toast(t('new')+' '+nw.map(x=>t('b_'+x)).join(' · '));sfx('g')},600)}}
+function trf(k){if(S.won)return;if(S.sel==null){toast(t('selfirst'));return}const pre=okSet();const id=S.order[S.sel];S.h.push([S.order.slice(),S.rot.slice(),S.mir.slice(),S.mirv.slice()]);if(k=='h')S.mir[id]=S.mir[id]?0:1;else if(k=='v')S.mirv[id]=S.mirv[id]?0:1;else S.rot[id]=(S.rot[id]+(4*S.r==3*S.c?1:2))%4;S.moves++;$('#gm').textContent=S.moves;render();if([...okSet()].some(p=>!pre.has(p)))cele(pre);else{S.cmb=0;sfx('rot')}chk()}
+// Gentle curve: grid grows one step every 10 levels; every 5-level cycle mixes normal, challenge, small special and a slightly bigger boss level.
+function cfg(n){let i,ch,mv=0;if(n<5){[i,ch]=[[0,'classic'],[1,'classic'],[0,'flip'],[1,'mirror'],[2,'classic']][n]}else{const b=Math.min(9,2+Math.floor((n-5)/10)),k=Math.floor(n/5),p=n%5;i=b;ch='classic';if(p==1)ch=['lock','time','flip','blind'][k%4];else if(p==2){ch=['mirror','shift','rot','flip'][k%4];i=Math.max(0,b-1)}else if(p==3)ch=['classic','mirror','time','mix'][k%4];else if(p==4){ch=['classic','lock','mix','time'][k%4];i=Math.min(9,b+1)}}
+let[r,c]=SZ[i];if(ch=='rot')[r,c]=[3,4];if(ch=='shift'){[r,c]=SZ[Math.min(4,2+Math.floor(n/30))];mv=Math.min(12,4+Math.floor(n/8))}return mx({r,c,sc:n<5?60:100,ch,mv},n)}
+function play(n){const f=cfg(n);start(art(n),W/H,f.r,f.c,f.sc,n,f.ch,f.mv,f.mu)}
+// ---- economy, power-ups, shop, effects (virtual coins only; saved on this device) ----
+const D=()=>({coins:50,inv:{fix:2,peek:2,undo:3,fix3:0,jump:2},skin:'classic',owned:['classic'],snd:1,vs:.7,vm:.4,vib:1,fx:1,daily:'',learn:{r:0,h:0,v:0},streak:0,hard:0,ach:[],st:{lv:0,s3:0,rot:0,time:0,hard:0,max:0},best:{},dly:{last:'',streak:0,best:0,total:0,hist:{}}});let P=D();try{Object.assign(P,JSON.parse(ld('sp_save')||'{}'))}catch(e){}
+const psave=()=>sv('sp_save',JSON.stringify(P));
+const PW=[{id:'fix',ic:'💡',cost:40},{id:'peek',ic:'👁',cost:25},{id:'undo',ic:'↶',cost:15},{id:'fix3',ic:'🪄',cost:100},{id:'jump',ic:'🌀',cost:30}];
+const SK=[['classic',0,'#e0662b'],['ocean',150,'#1e88e5'],['forest',250,'#2e9d5b'],['royal',400,'#8e44ad'],['rose',600,'#e91e63'],['sunset',800,'#ff7043'],['mint',1000,'#00bfa5'],['gold',1500,'#d4a017'],['slate',2000,'#607d8b']];
+const AX=[['first','🌱',20,s=>s.lv>=1],['ten','🏅',50,s=>s.lv>=10],['fifty','🏆',200,s=>s.lv>=50],['star','🌟',60,s=>s.s3>=10],['spin','🌀',40,s=>s.rot>=3],['fast','⚡',40,s=>s.time>=3],['pure','💪',100,s=>s.hard>=3],['str','🔥',80,s=>P.streak>=7],['end','🚀',150,s=>s.max>=20],['coll','🎨',60,s=>P.owned.length>=4],['c100','🏰',150,s=>s.lv>=100],['c250','🗻',300,s=>s.lv>=250],['c500','🌌',600,s=>s.lv>=500],['sp','🔄',60,s=>(s.spin||0)>=3],['dk','🌑',60,s=>(s.dark||0)>=3],['bk','⛔',60,s=>(s.block||0)>=3],['d10','📅',60,s=>P.dly.total>=10],['d7','🔥',100,s=>P.dly.best>=7],['d30','🌠',300,s=>P.dly.best>=30]];
+function ach(){const n=[];AX.forEach(a=>{if(!P.ach.includes(a[0])&&a[3](P.st)){P.ach.push(a[0]);P.coins+=a[2];n.push(t('ac_'+a[0]).split(' — ')[0])}});if(n.length)setTimeout(()=>{toast('🏆 '+n.join(', '));sfx('ach');burst(innerWidth/2,innerHeight*.3,30,45,8)},700)}
+const AC=window.AudioContext||window.webkitAudioContext;let au;
+let sg,mg,mtm=null,mi=0;
+function ctx(){if(!AC)return null;if(!au){au=new AC();sg=au.createGain();mg=au.createGain();sg.connect(au.destination);mg.connect(au.destination);vol()}if(au.state=='suspended')au.resume();return au}
+function vol(){if(!au)return;sg.gain.value=P.snd?P.vs:0;mg.gain.value=P.snd?P.vm*.4:0}
+function tone(f,d,ty,dl,v,f2,dst,att){const a=P.snd&&ctx();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),T=a.currentTime+(dl||0);o.type=ty||'sine';o.frequency.setValueAtTime(f,T);if(f2)o.frequency.exponentialRampToValueAtTime(f2,T+d);g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(v||.2,T+(att||.01));g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g);g.connect(dst||sg);o.start(T);o.stop(T+d+.05)}catch(e){}}
+function noise(d,f1,f2,v){const a=P.snd&&ctx();if(!a)return;try{const n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain(),T=a.currentTime;s.buffer=b;fl.type='bandpass';fl.frequency.setValueAtTime(f1,T);fl.frequency.exponentialRampToValueAtTime(f2,T+d);g.gain.setValueAtTime(v||.3,T);g.gain.exponentialRampToValueAtTime(.0001,T+d);s.connect(fl);fl.connect(g);g.connect(sg);s.start(T)}catch(e){}}
+const MU={classic:{t:500,r:0,p:[0,-4,-2,-5],s:[0,2,4,7,9,12],w:'triangle',c:[0,7,12,16]},ocean:{t:700,r:-7,p:[0,-2,-5,-2],s:[0,2,4,7,9],w:'sine',c:[0,7,14,19]},forest:{t:600,r:-9,p:[0,-3,-5,-3],s:[0,3,5,7,10,12],w:'triangle',c:[0,7,12,15]},royal:{t:560,r:-4,p:[0,-2,-4,-5],s:[0,2,3,7,8,12],w:'sine',c:[0,7,12,19]},rose:{t:420,r:7,p:[0,5,-3,-5],s:[0,2,4,5,7,9,11],w:'triangle',c:[0,4,7,12]},sunset:{t:650,r:-2,p:[0,-2,-7,-5],s:[0,2,4,7,10],w:'sine',c:[0,7,10,16]},mint:{t:380,r:5,p:[0,-5,-3,-7],s:[0,2,4,7,9],w:'sine',c:[0,4,7,12]},gold:{t:520,r:0,p:[0,-5,-7,-5],s:[0,4,7,9,12],w:'triangle',c:[0,4,7,16]},slate:{t:800,r:-5,p:[0,-4,-7,-2],s:[0,3,5,7,10],w:'sine',c:[0,7,12,15]}};
+function music(){if(!P.snd||!P.vm||document.hidden){clearInterval(mtm);mtm=null;return}if(mtm||!ctx())return;const m=MU[P.skin]||MU.classic;mtm=setInterval(()=>{mi++;const b=110*Math.pow(2,(m.r+m.p[Math.floor(mi/8)%4])/12);if(mi%8==0)m.c.forEach(s=>tone(b*2*Math.pow(2,s/12),m.t*8/1000,'sine',0,.12,0,mg,.8));if(Math.random()<.55)tone(b*4*Math.pow(2,m.s[Math.floor(Math.random()*m.s.length)]/12),1.8,m.w,0,.1,0,mg,.1)},m.t)}
+const SF={tap:()=>tone(520,.06,'triangle',0,.15),ui:()=>tone(900,.03,'sine',0,.07),s:()=>{tone(330,.09,'triangle',0,.18);tone(440,.09,'triangle',.05,.18)},place:()=>{tone(784,.12,'sine',0,.22);tone(1175,.2,'sine',.07,.2)},rot:()=>noise(.18,500,2500,.25),e:()=>{tone(160,.18,'square',0,.1);tone(120,.2,'square',.08,.1)},jump:()=>tone(300,.3,'sawtooth',0,.08,1200),g:()=>[660,880,1320].forEach((f,i)=>tone(f,.15,'sine',i*.07,.18)),b:()=>{tone(988,.08,'square',0,.08);tone(1319,.25,'square',.08,.08)},w:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.4,'triangle',i*.11,.22)),ach:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,.3,'sine',i*.09,.2)),go:()=>tone(400,.25,'sine',0,.15,800)};
+function sfx(k){(SF[k]||SF.tap)();if(P.vib&&navigator.vibrate){const m={s:10,place:[15,30,15],e:[30,40,30],w:[40,60,40,60,80]}[k];if(m)navigator.vibrate(m)}}
+addEventListener('pointerdown',()=>{ctx();vol();music()},{once:true});
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,select,label'))sfx('ui')});
+document.addEventListener('visibilitychange',()=>{if(!au)return;if(document.hidden){au.suspend();clearInterval(mtm);mtm=null}else{au.resume();music()}});
+let PS=[],raf=0;
+function burst(x,y,n,h,sp){if(!P.fx)return;for(let i=0;i<n;i++)PS.push({x,y,vx:(Math.random()-.5)*(sp||8),vy:(Math.random()-.8)*(sp||8),r:2+Math.random()*4,h:h==null?Math.random()*360:h+Math.random()*30,l:50+Math.random()*30});if(!raf)raf=requestAnimationFrame(pf)}
+function pf(){const c=$('#cf'),x=c.getContext('2d');if(c.width!=innerWidth){c.width=innerWidth;c.height=innerHeight}x.clearRect(0,0,c.width,c.height);PS=PS.filter(p=>p.l>0);PS.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.l--;x.globalAlpha=Math.min(1,p.l/20);x.fillStyle=`hsl(${p.h},90%,60%)`;x.fillRect(p.x,p.y,p.r,p.r)});x.globalAlpha=1;raf=PS.length?requestAnimationFrame(pf):0}
+function spark(p){const e=$('#board').children[p];if(!e)return;const r=e.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,14,50,6);if(P.fx){e.classList.add('pop');setTimeout(()=>e.classList.remove('pop'),400)}}
+function okSet(){const s=new Set();S.order.forEach((id,p)=>{if(id===p&&oriOK(id))s.add(p)});return s}
+function fl(p,tx){const e=$('#board').children[p];if(!e||!P.fx)return;const r=e.getBoundingClientRect(),d=document.createElement('div');d.className='fl';d.textContent=tx;d.style.left=r.left+r.width/2-14+'px';d.style.top=r.top+r.height/2-10+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+// celebration + points ONLY when a piece newly lands in its correct place AND orientation; points only the first time that piece is placed in this level
+function cele(before){const nw=[...okSet()].filter(p=>!before.has(p));if(!nw.length){S.cmb=0;sfx('s');return}S.cmb++;const fresh=nw.filter(p=>!S.got.has(p));let pts=fresh.length*10;if(fresh.length&&S.cmb>1)pts+=Math.min(30,(S.cmb-1)*5);fresh.forEach(p=>S.got.add(p));S.score+=pts;$('#gs').textContent=S.score;if(S.cmb>1)combo(S.cmb);else sfx('place');nw.forEach(spark);if(pts)fl(fresh[0],'+'+pts)}
+function combo(n){const k=Math.min(n-1,7);[0,4,7].forEach((s,i)=>tone(784*Math.pow(2,(k*2+s)/12),.18,'sine',i*.05,.2));if(P.vib&&navigator.vibrate)navigator.vibrate([10,20,10]);toast('🔥 '+t('combo')+' ×'+n);burst(innerWidth/2,innerHeight*.45,10+n*4,20,8)}
+function shake(){if(!P.fx)return;const b=$('#board');b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk')}
+function openSet(){$('#vs').value=P.vs*100;$('#vm').value=P.vm*100;$('#vib').checked=!!P.vib;$('#fx').checked=!!P.fx;$('#sndc').checked=!!P.snd;if(!$('#game').classList.contains('hide')&&S&&!S.won&&!S.pause){S.pause=Date.now();S.sp=1}$('#set').style.display='flex';rstUI();$('#sndc').focus()}
+function closeSet(){$('#set').style.display='none';$('#cog').focus();if(S&&S.sp){S.t0+=Date.now()-S.pause;S.pause=0;S.sp=0}}
+$('#cog').onclick=openSet;$('#setx').onclick=closeSet;
+$('#vs').oninput=e=>{P.vs=e.target.value/100;vol()};$('#vs').onchange=()=>{psave();sfx('place')};
+$('#vm').oninput=e=>{P.vm=e.target.value/100;vol();music()};$('#vm').onchange=psave;
+$('#vib').onchange=e=>{P.vib=e.target.checked?1:0;psave();if(P.vib&&navigator.vibrate)navigator.vibrate(30)};
+$('#fx').onchange=e=>{P.fx=e.target.checked?1:0;psave();if(P.fx)burst(innerWidth/2,innerHeight/2,30)};
+$('#sndc').onchange=e=>{P.snd=e.target.checked?1:0;psave();vol();music();coins()};
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1900)}
+function coins(){a11y();$('#cn').textContent=P.coins;$('#snd').textContent=P.snd?'🔊':'🔇';document.documentElement.dataset.skin=P.skin}
+function boom(){if(!P.fx)return;for(let i=0;i<5;i++)setTimeout(()=>burst(innerWidth*(.2+.15*i),innerHeight*.35,40,null,14),i*120)}
+function dailyBtn(){const d=$('#daily'),k=new Date().toLocaleDateString('en-CA'),y=new Date(Date.now()-864e5).toLocaleDateString('en-CA'),got=P.daily==k;d.textContent=got?t('claimed')+' · 🔥 '+P.streak:t('daily')+(P.streak&&P.daily==y?' · 🔥 '+(P.streak+1):'');d.disabled=got;d.onclick=()=>{P.streak=P.daily==y?(P.streak||0)+1:1;P.daily=k;const g=30+Math.min(P.streak,7)*10;P.coins+=g;P.inv.peek=(P.inv.peek||0)+1;if(P.streak%7==0)P.inv.fix3=(P.inv.fix3||0)+1;ach();psave();coins();dailyBtn();sfx('b');toast(`+${g} 🪙 · 🔥 ${P.streak} ${t('streak')}`)}}
+function shop(){coins();$('#axh').textContent=t('achs')+' '+P.ach.length+'/'+AX.length;$('#ax').innerHTML=AX.map(a=>{const d=P.ach.includes(a[0]);return `<div class="row" style="opacity:${d?1:.5}"><span style="font-size:24px">${d?a[1]:'🔒'}</span><div style="flex:1">${t('ac_'+a[0])}</div><small>+${a[2]} 🪙</small></div>`}).join('');$('#pw').innerHTML=PW.map(p=>`<div class="row"><span style="font-size:26px">${p.ic}</span><div style="flex:1"><b>${t('pw_'+p.id)}</b> ×${P.inv[p.id]||0}<small style="display:block;color:var(--mu)">${t('pd_'+p.id)}</small></div><button data-b="${p.id}">🪙 ${p.cost}</button></div>`).join('');$('#sk').innerHTML=SK.map(k=>`<button class="lv sk${P.skin==k[0]?' on':''}" data-k="${k[0]}"><i style="display:block;height:34px;border-radius:8px;background:${k[2]}"></i><b>${t('sk_'+k[0])}</b><small>${P.owned.includes(k[0])?(P.skin==k[0]?'✓':t('use')):'🪙 '+k[1]}</small></button>`).join('')}
+$('#pw').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const p=PW.find(x=>x.id==b.dataset.b);if(P.coins<p.cost){sfx('e');toast(t('poor'));return}P.coins-=p.cost;P.inv[p.id]=(P.inv[p.id]||0)+1;psave();sfx('b');shop()};
+$('#sk').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=SK.find(x=>x[0]==b.dataset.k);if(!P.owned.includes(k[0])){if(P.coins<k[1]){sfx('e');toast(t('poor'));return}P.coins-=k[1];P.owned.push(k[0]);ach()}P.skin=k[0];psave();clearInterval(mtm);mtm=null;music();sfx('b');shop()};
+function openShop(){if(!$('#game').classList.contains('hide')&&S&&!S.won)S.pause=Date.now();shop();show('shop')}
+function closeShop(){if(S&&S.pause){S.t0+=Date.now()-S.pause;S.pause=0;show('game');S.tm=setInterval(tick,500)}else show('menu')}
+$('#coin').onclick=$('#toShop').onclick=openShop;$('#sback').onclick=closeShop;
+$('#snd').onclick=()=>{P.snd=P.snd?0:1;psave();vol();music();coins()};$('#hard').checked=!!P.hard;$('#hard').onchange=e=>{P.hard=e.target.checked?1:0;psave()};
+function pwbar(){$('#pwbar').innerHTML=PW.map(p=>`<button class="g pw" data-p="${p.id}" title="${t('pw_'+p.id)}" aria-label="${t('pw_'+p.id)}, ${P.inv[p.id]||0}">${p.ic}<b>${P.inv[p.id]||0}</b></button>`).join('')}
+$('#pwbar').onclick=e=>{const b=e.target.closest('button');if(b)usePw(b.dataset.p)};
+function fixOne(){const bad=[];S.order.forEach((id,p)=>{if(id!==p)bad.push(p)});if(bad.length){const p=bad[Math.floor(Math.random()*bad.length)],q=S.order.indexOf(p);[S.order[p],S.order[q]]=[S.order[q],S.order[p]];S.rot[p]=0;S.mir[p]=0;S.mirv[p]=0;return 1}const r=S.rot.findIndex((v,i)=>!oriOK(i)&&!S.lk.includes(i));if(r>=0){S.rot[r]=0;S.mir[r]=0;S.mirv[r]=0;return 1}return 0}
+function usePw(id){if(S.won)return;if(S.hard){toast(t('hardno'));return}if(S.ch=='shift'&&(id.startsWith('fix')||id=='jump')){toast(t('noshift'));return}if(!(P.inv[id]>0)){sfx('e');toast(t('nostock'));return}
+if(id=='jump'){S.jmp+=3;S.jm=false;lab();render()}else if(id=='peek'){const p=$('#prev'),was=p.style.display;p.style.display='block';p.style.width='min(80vw,360px)';setTimeout(()=>{p.style.width='';p.style.display=was||'none'},3000)}
+else if(id=='undo'){const h=S.h.pop();if(!h)return;S.order=h[0];S.rot=h[1];if(h[2])S.mir=h[2];if(h[3])S.mirv=h[3];S.sel=null;render()}
+else{let n=0;for(let i=0;i<(id=='fix3'?3:1);i++)n+=fixOne();if(!n)return;S.h=[];S.sel=null;okSet().forEach(p=>S.got.add(p));render();chk()}
+P.inv[id]--;psave();pwbar();sfx('g')}
+// ---- endless unique artwork: every level index >= 8 gets its own seeded composition (14 scene families x unique seed/palette/layout) ----
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hs=(h,s,l,a)=>`hsla(${(h%360+360)%360},${s}%,${l}%,${a==null?1:a})`;
+function hr(h,s,l){h=(h%360+360)%360;s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[f(0)*255,f(8)*255,f(4)*255]}
+const nz=(x,y,sd)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),q=(a,b)=>{const n=Math.sin(a*127.1+b*311.7+sd)*43758.5453;return n-Math.floor(n)};return(q(xi,yi)*(1-u)+q(xi+1,yi)*u)*(1-v)+(q(xi,yi+1)*(1-u)+q(xi+1,yi+1)*u)*v};
+function sky(c,h,r){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,hs(h,60,r()*20+15));g.addColorStop(.6,hs(h+30,70,45+r()*15));g.addColorStop(1,hs(h+60,75,65+r()*15));c.fillStyle=g;c.fillRect(0,0,W,H)}
+function px(c,fn){const w=160,h=120,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d'),d=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=fn(i/w,j/h),o=(j*w+i)*4;d.data[o]=v[0];d.data[o+1]=v[1];d.data[o+2]=v[2];d.data[o+3]=255}x.putImageData(d,0,0);c.imageSmoothingEnabled=true;c.drawImage(cv,0,0,W,H)}
+const GEN=[
+(c,r,h,v)=>{sky(c,h,r);const x=W*(.2+r()*.6),y=H*(.3+r()*.25),n=10+(r()*14|0);for(let k=0;k<n;k++){const a=k/n*6.283,b=a+3.14/n;c.fillStyle=hs(h+40,90,70,.18);c.beginPath();c.moveTo(x,y);c.lineTo(x+1200*Math.cos(a),y+1200*Math.sin(a));c.lineTo(x+1200*Math.cos(b),y+1200*Math.sin(b));c.fill()}C(c,x,y,50+r()*50,hs(h+50,95,80));for(let k=0;k<3+(v%3);k++)mt(c,430+k*60,60+r()*50,hs(h+200+k*15,45,30-k*7),60+r()*60,r()*9)},
+(c,r,h)=>{sky(c,h,r);C(c,W*r(),H*.2+r()*80,30+r()*30,hs(h+60,50,90));for(let L=0;L<3;L++){let x=-20;while(x<W){const w=30+r()*60,hh=100+r()*(200+L*40);c.fillStyle=hs(h+220,35,12+L*8+r()*6);c.fillRect(x,H-hh-L*50,w,hh+L*50);if(L==2)for(let yy=H-hh+10;yy<H-60;yy+=22)for(let xx=x+6;xx<x+w-8;xx+=14)if(r()<.5){c.fillStyle=hs(50,90,65,.9);c.fillRect(xx,yy,6,10)}x+=w+r()*6}}},
+(c,r,h)=>{sky(c,h+r()*60,r);for(let i=0;i<60;i++){const x=r()*W,y=r()*H,s=10+r()*70,hh=h+r()*140;C(c,x,y,s,hs(hh,80,60,.35));c.strokeStyle=hs(hh,90,85,.7);c.lineWidth=2+r()*3;c.beginPath();c.arc(x,y,s,0,7);c.stroke()}},
+(c,r,h)=>{G(c,[hs(h,70,75),hs(h+40,80,60)]);for(let k=0;k<9;k++){const a=20+r()*50,f=60+r()*140,p=r()*9,y0=140+k*55;c.fillStyle=hs(h+k*14,70,70-k*5,.95);c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=8)c.lineTo(x,y0+a*Math.sin(x/f+p));c.lineTo(W,H);c.fill()}},
+(c,r,h)=>{const n=8+(r()*6|0),w=W/n;for(let y=0;y<H;y+=w)for(let x=0;x<W;x+=w){const q=r()<.5;c.fillStyle=hs(h+r()*90,65,35+r()*40);c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(q?x+w:x,y+w);c.fill();c.fillStyle=hs(h+r()*90+120,65,35+r()*40);c.beginPath();c.moveTo(x+w,y+w);c.lineTo(x,y+w);c.lineTo(q?x:x+w,y);c.fill()}},
+(c,r,h)=>{sky(c,h,r);mt(c,330,80,hs(h+120,40,35),110,r()*9);for(let L=0;L<4;L++)for(let i=0;i<8+L*3;i++){const x=r()*W,b=300+L*80+r()*40,s=40+L*18+r()*30;c.fillStyle=hs(h+110+L*8,50,24+L*9);for(let t=0;t<3;t++){c.beginPath();c.moveTo(x,b-s*(1+t*.7));c.lineTo(x-s*(.7+t*.15),b-s*t*.6);c.lineTo(x+s*(.7+t*.15),b-s*t*.6);c.fill()}c.fillStyle='#4a2e1a';c.fillRect(x-4,b-s*.6,8,s*.6)}},
+(c,r,h)=>{G(c,[hs(h+230,60,6),hs(h+260,60,16),hs(h+300,60,10)]);for(let i=0;i<120;i++)C(c,r()*W,r()*H,.6+r()*1.8,'#fff');for(let i=0;i<3+(r()*3|0);i++){const x=r()*W,y=r()*H,s=30+r()*80,hh=h+r()*200,g=c.createRadialGradient(x-s*.3,y-s*.3,s*.1,x,y,s);g.addColorStop(0,hs(hh,80,75));g.addColorStop(1,hs(hh+30,70,25));c.fillStyle=g;c.beginPath();c.arc(x,y,s,0,7);c.fill();if(r()<.5){c.strokeStyle=hs(hh+40,60,80,.7);c.lineWidth=6;c.beginPath();c.ellipse(x,y,s*1.7,s*.4,-.4,0,7);c.stroke()}}},
+(c,r,h)=>{G(c,[hs(h+200,40,12),hs(h+240,50,22)]);const x=W/2+(r()-.5)*160,y=H/2+(r()-.5)*100,n=6+(r()*10|0);for(let L=0;L<7;L++){const R=290-L*38;for(let k=0;k<n;k++){const a=k/n*6.283+L*.3;c.fillStyle=hs(h+L*28+k*4,80,45+L*6,.8);c.beginPath();c.ellipse(x+Math.cos(a)*R*.55,y+Math.sin(a)*R*.55,R*.32,R*.12,a,0,7);c.fill()}}C(c,x,y,24,hs(h+60,95,75))},
+(c,r,h)=>{sky(c,h,r);c.fillStyle=hs(h+190,70,40);c.fillRect(0,360,W,240);for(let i=0;i<22;i++){c.strokeStyle=hs(h+190,60,60,.5);c.lineWidth=2;const y=370+r()*220,x=r()*W;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+25,y-8,x+50,y);c.stroke()}for(let i=0;i<3+(r()*3|0);i++){const x=r()*W,s=60+r()*110;c.fillStyle=hs(h+110,45,28);c.beginPath();c.ellipse(x,370,s,s*.45,0,Math.PI,0);c.fill();c.fillStyle='#e9d8a6';c.fillRect(x-s,368,s*2,10);c.fillStyle='#4a2e1a';c.fillRect(x-3,345-s*.3,6,30);c.fillStyle=hs(h+110,55,38);for(let k=0;k<5;k++){c.beginPath();c.ellipse(x+Math.cos(k*1.26)*22,330-s*.3+Math.sin(k*1.26)*8,24,7,k*1.26,0,7);c.fill()}}},
+(c,r,h)=>{sky(c,h,r);for(let i=0;i<7;i++){const x=40+r()*(W-80),y=60+r()*350,s=30+r()*55;c.fillStyle=hs(h+i*37,75,55);c.beginPath();c.ellipse(x,y,s,s*1.15,0,0,7);c.fill();c.fillStyle=hs(h+i*37+60,80,75,.8);c.beginPath();c.ellipse(x,y,s*.35,s*1.15,0,0,7);c.fill();c.strokeStyle='#333';c.lineWidth=1.5;c.beginPath();c.moveTo(x-s*.5,y+s);c.lineTo(x-s*.2,y+s*1.6);c.moveTo(x+s*.5,y+s);c.lineTo(x+s*.2,y+s*1.6);c.stroke();c.fillStyle='#6b4423';c.fillRect(x-s*.2,y+s*1.6,s*.4,s*.3)}mt(c,560,50,hs(h+130,40,30),80,r()*9)},
+(c,r,h)=>{const n=14+(r()*12|0),P=Array.from({length:n},()=>[r(),r(),r()*360]);px(c,(x,y)=>{let b=9,b2=9,k=0;P.forEach((p,i)=>{const d=Math.hypot((p[0]-x)*1.33,p[1]-y);if(d<b){b2=b;b=d;k=i}else if(d<b2)b2=d});return b2-b<.012?[20,20,20]:hr(h+P[k][2]*.4,70,40+P[k][2]%30)})},
+(c,r,h)=>{const sd=r()*100,f=2+r()*3;px(c,(x,y)=>{const a=nz(x*f,y*f,sd),b=nz(x*f*2+5,y*f*2,sd+9);return hr(h+a*120+b*60,70,30+b*45)})},
+(c,r,h)=>{G(c,[hs(h,60,20),hs(h+80,60,35)]);const x=W*(.3+r()*.4),y=H*(.3+r()*.4);for(let k=26;k>0;k--)C(c,x,y,k*26,hs(h+k*13,75,k%2?55:35));for(let k=0;k<5;k++){c.strokeStyle=hs(h+180,80,80,.6);c.lineWidth=3;c.beginPath();for(let a=0;a<18;a+=.1)c.lineTo(x+a*14*Math.cos(a+k*1.25),y+a*14*Math.sin(a+k*1.25));c.stroke()}},
+(c,r,h)=>{G(c,[hs(h+220,60,8),hs(h+240,50,18)]);for(let i=0;i<80;i++)C(c,r()*W,r()*H*.6,.5+r()*1.5,'#fff');for(let k=0;k<5;k++){c.strokeStyle=hs(h+100+k*25,90,60,.35);c.lineWidth=40+r()*40;c.beginPath();for(let x=0;x<=W;x+=10)c.lineTo(x,120+k*40+50*Math.sin(x/(90+k*20)+k));c.stroke()}mt(c,520,70,'#e8f0ff',100,r()*9);mt(c,580,40,'#c3d3ee',70,r()*9)}
+];
+function genArt(c,i){GEN[((i-8)*5)%GEN.length](c,rng(Math.imul(i,2654435761)>>>0||1),(i*137.508)%360,Math.floor((i-8)/GEN.length))}
+const art=i=>cache[i]||(cache[i]=(()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');if(i<arts.length)arts[i](x);else genArt(x,i);return cv.toDataURL('image/jpeg',.9)})());
+let done=[];try{done=JSON.parse(ld('sp_done')||'[]')}catch(e){}
+// ---- i18n ----
+function i18n(){document.documentElement.lang={pt:'pt-BR'}[lang]||lang;document.title=t('title');document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$('#lang').value=lang;buildMenu();dailyBtn();dailyCh();shop();coins();if(S)lab()}
+$('#lang').onchange=e=>{lang=e.target.value;sv('sp_lang',lang);i18n()};
+// ---- menu ----
+function show(id){['menu','custom','game','shop'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));$('#win').style.display='none';$('#pzo').style.display='none';if(S&&id!='game'&&id!='shop'){S.pause=0;S.up=0}clearInterval(S&&S.tm);if(id=='menu')dailyCh();clearTimeout(wt);window.scrollTo(0,0)}
+function buildMenu(){let p=0;while(done.includes(p))p++;const cb=$('#cont');cb.textContent='∞ '+t('cont')+' · '+t('lvl')+' '+(p+1);cb.onclick=()=>play(p);const g=$('#lvls');g.innerHTML='';for(let i=Math.max(0,p-5),e=i+12;i<e;i++){const l=[cfg(i).r,cfg(i).c],ok=i==0||done.includes(i-1),b=document.createElement('button');b.className='lv'+(ok?'':' lock');if(!ok)b.setAttribute('aria-disabled','true');b.innerHTML=`<img alt="" src="${art(i)}"><b>${t('lvl')} ${i+1}${done.includes(i)?' ✓':ok?'':' 🔒'}</b><small>${l[0]*l[1]} ${t('pieces')}${cfg(i).ch!='classic'?' · '+t('ch_'+cfg(i).ch).split(' ')[0]:''}${cfg(i).mu.map(m=>' '+MI[m.k]).join('')}</small>${P.best[i]?`<small><span aria-hidden="true">🏅 ${fmt(P.best[i].t)} · ${P.best[i].m}</span><span class="vh">${t('best')}: ${fmt(P.best[i].t)}, ${t('moves')} ${P.best[i].m}</span></small>`:''}`;if(ok)b.onclick=()=>play(i);g.appendChild(b)}}
+// ---- game ----
+let S=null,dragFrom=null,wt=null;
+function start(src,asp,r,c,sc,lvl,ch,mv,mu){clearInterval(S&&S.tm);S={src,asp,r,c,sc,lvl,ch:ch||'classic',mv:mv||6,mu:mu||[],hard:!!P.hard,lk:[],rot:[],mir:[],mirv:[],sel:null,moves:0,t0:Date.now(),order:[],won:false,cur:0,dy:DAILY};DAILY=null;seeded(S.dy,()=>{shuffle();mutInit()});$('#prev').src=src;$('#prev').style.aspectRatio=asp;show('game');S.tm=setInterval(tick,500);learn();jl();lab();render();tick();sfx('go');$('#glab').focus({preventScroll:true});say($('#glab').textContent)}
+function lab(){bestLine();$('#glab').textContent=(S.dy?'📅 '+t('dc')+' · ':S.lvl!=null?t('lvl')+' '+(S.lvl+1)+' · ':'')+S.r+'×'+S.c+(S.ch!='classic'?' · '+t('ch_'+S.ch):'')+S.mu.map(m=>' · '+t('mu_'+m.k)).join('');$('#gtip').textContent=[S.ch!='classic'?t('tip_'+S.ch):'',S.ch!='shift'?t('tip_adj'):'',S.jmp?t('tip_jmp'):'',...S.mu.map(m=>t('tip_'+m.k))].filter(Boolean).join(' ');['r','h','v'].forEach(x=>{const b=$({r:'#grot',h:'#ghf',v:'#gvf'}[x]);b.classList.toggle('hide',!(P.learn[x]||(UC[S.ch]||[]).includes(x)));b.classList.toggle('pulse',!!(S.nw&&S.nw.includes(x)))});$('#gpv').classList.toggle('hide',S.ch=='blind');$('#ghint').disabled=S.ch=='blind';if(S.ch=='blind')$('#prev').style.display='none';pwbar();$('#pwbar').classList.toggle('hide',!!S.hard);if(S.hard)$('#glab').textContent+=' · 💪'}
+function shuffle(){const n=S.r*S.c;S.order=[...Array(n).keys()];S.rot=Array(n).fill(0);S.mir=Array(n).fill(0);S.mirv=Array(n).fill(0);S.lk=[];if(S.ch=='shift'){shiftScr();return}if(S.ch=='lock'){for(let tr=0,m=Math.max(2,Math.round(n*.2));tr<30;tr++){const a=shuf([...Array(n).keys()]);S.lk=a.slice(0,Math.min(m,n-3));if(conn())break;if(tr==29)S.lk=[]}}const free=[...Array(n).keys()].filter(p=>!S.lk.includes(p));const k=Math.max(2,Math.round(free.length*S.sc/100));const pos=shuf([...free]).slice(0,k);const v=pos.map(p=>S.order[p]);v.unshift(v.pop());pos.forEach((p,i)=>S.order[p]=v[i]);const sqc=4*S.r==3*S.c,sur=S.lvl!=null&&S.lvl>=20&&['classic','time','blind','lock'].includes(S.ch)&&(S.lvl*7)%10<3&&P.learn.r&&P.learn.h&&P.learn.v;if(S.ch=='rot'||S.ch=='mix')free.forEach(p=>S.rot[p]=sqc?Math.floor(Math.random()*4):Math.random()<.6?2:0);if(S.ch=='flip'||S.ch=='mix')free.forEach(p=>S.mirv[p]=Math.random()<.5?1:0);if(S.ch=='mirror'||S.ch=='mix')free.forEach(p=>S.mir[p]=Math.random()<.5?1:0);if(sur)free.forEach(p=>{if(Math.random()<.3){S.rot[p]=sqc?Math.floor(Math.random()*4):Math.random()<.5?2:0;S.mir[p]=Math.random()<.5?1:0;S.mirv[p]=Math.random()<.5?1:0}});if(['rot','flip','mirror','mix'].includes(S.ch)&&S.rot.every((_,id)=>oriOK(id))){if(S.ch=='mirror')S.mir[0]=1;else if(S.ch=='flip')S.mirv[0]=1;else S.rot[0]=sqc?1:2}S.k=k;S.par=40+10*k;S.h=[];S.jmp=n>=20?Math.floor(n/10):0;S.jm=false;S.moves=0;S.score=0;S.cmb=0;S.got=okSet();$('#gs').textContent=0;S.sel=null;S.t0=Date.now();S.won=false;$('#gm').textContent=0}
+function tick(){if(S.won||S.pause)return;mutTick();const s=Math.floor((Date.now()-S.t0)/1000),f=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');$('#gt').textContent=S.ch=='time'?(s<=S.par?'⏱ '+f(S.par-s):'+'+f(s-S.par)):f(s);if(S.ch=='time'&&!S.pause&&s!==S.lt){S.lt=s;const r=S.par-s;if(r>=1&&r<=10)tone(r<=3?1100:800,.08,'square',0,.1);else if(r==0)sfx('e')}}
+function render(){const b=$('#board'),keep=b.contains(document.activeElement)&&document.activeElement!==b;b.innerHTML='';b.style.aspectRatio=S.asp;b.style.gridTemplateColumns=`repeat(${S.c},1fr)`;const hint=$('#ghint').checked&&S.ch!='blind';S.order.forEach((id,i)=>{const d=document.createElement('div');d.className='p'+(S.sel===i?' sel':'')+(hint&&id===i&&oriOK(id)?' ok':'')+(S.lk.includes(i)?' lk':'')+(S.sel!=null&&S.sel!==i&&!S.lk.includes(i)&&(S.jm||adj(S.sel,i))?' nb':'');pa(d,i,id);const x=id%S.c,y=Math.floor(id/S.c);const e2=document.createElement('i');e2.style.backgroundImage=`url(${S.src})`;e2.style.backgroundSize=`${S.c*100}% ${S.r*100}%`;e2.style.backgroundPosition=`${S.c>1?x/(S.c-1)*100:0}% ${S.r>1?y/(S.r-1)*100:0}%`;e2.style.transform=`rotate(${S.rot[id]*90}deg)${S.mir[id]?' scaleX(-1)':''}${S.mirv[id]?' scaleY(-1)':''}`;d.appendChild(e2);d.onpointerdown=e=>{S.cur=i;down(e,i,d)};b.appendChild(d)});b.setAttribute('aria-label',tf('a_board',{r:S.r,c:S.c}));if(keep&&b.children[S.cur])b.children[S.cur].focus({preventScroll:true});jmpUI()}
+function shiftBy(row,x,d){const o=S.order,r=S.r,c=S.c,idx=row?Array.from({length:c},(_,j)=>x*c+j):Array.from({length:r},(_,j)=>j*c+x),v=idx.map(i=>o[i]);if(d>0)v.unshift(v.pop());else v.push(v.shift());idx.forEach((i,j)=>o[i]=v[j])}
+function shiftScr(){let lr=null,i=0;while(i<S.mv||S.order.every((v,j)=>v===j)){const row=Math.random()<.5,x=Math.floor(Math.random()*(row?S.r:S.c)),d=Math.random()<.5?1:-1;if(lr&&lr[0]==row&&lr[1]==x&&lr[2]==-d)continue;shiftBy(row,x,d);lr=[row,x,d];i++}S.score=0;S.cmb=0;S.got=okSet();$('#gs').textContent=0;S.jmp=0;S.jm=false;S.k=S.mv;S.par=40+10*S.mv;S.h=[];S.moves=0;S.sel=null;S.t0=Date.now();S.won=false;$('#gm').textContent=0}
+function dshift(e,i,d){if(S.won)return;const w=d.offsetWidth,h=d.offsetHeight,x0=e.clientX,y0=e.clientY;d.setPointerCapture(e.pointerId);let dx=0,dy=0;const mv=ev=>{dx=ev.clientX-x0;dy=ev.clientY-y0;d.style.zIndex=3;d.style.transform=Math.abs(dx)>=Math.abs(dy)?`translateX(${Math.max(-w,Math.min(w,dx))}px)`:`translateY(${Math.max(-h,Math.min(h,dy))}px)`},up=()=>{d.removeEventListener('pointermove',mv);d.removeEventListener('pointerup',up);d.removeEventListener('pointercancel',up);const hz=Math.abs(dx)>=Math.abs(dy);if(Math.max(Math.abs(dx)/w,Math.abs(dy)/h)>.35){const pre=okSet();S.h.push([S.order.slice(),S.rot.slice()]);if(hz)shiftBy(1,Math.floor(i/S.c),dx>0?1:-1);else shiftBy(0,i%S.c,dy>0?1:-1);S.moves++;$('#gm').textContent=S.moves;render();cele(pre);chk()}else{d.style.transform='';d.style.zIndex=''}};d.addEventListener('pointermove',mv);d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up)}
+function down(e,i,d){if(S.bk&&S.bk.has(i)&&!S.won){toast(t('blkmsg'));sfx('e')}if(S.won||e.button>0||S.lk.includes(i))return;if(S.ch=='shift'){dshift(e,i,d);return}const w=d.offsetWidth,h=d.offsetHeight,x0=e.clientX,y0=e.clientY,col=i%S.c,row=Math.floor(i/S.c),B=$('#board').children;let nb=-1,off=0,hz=true,mv=false;d.setPointerCapture(e.pointerId);
+const mvf=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;if(Math.abs(dx)+Math.abs(dy)>8)mv=true;if(!mv)return;if(nb>=0)B[nb].style.transform='';hz=Math.abs(dx)>=Math.abs(dy);const dir=Math.sign(hz?dx:dy),ok=hz?(col+dir>=0&&col+dir<S.c):(row+dir>=0&&row+dir<S.r);if(!ok||!dir||S.lk.includes(hz?i+dir:i+dir*S.c)){nb=-1;off=0;d.style.transform='';return}nb=hz?i+dir:i+dir*S.c;off=Math.min(Math.abs(hz?dx:dy),hz?w:h)*dir;const ox=hz?off:0,oy=hz?0:off;d.style.zIndex=3;d.style.transform=`translate(${ox}px,${oy}px)`;B[nb].style.transform=`translate(${-ox}px,${-oy}px)`};
+const up=()=>{d.removeEventListener('pointermove',mvf);d.removeEventListener('pointerup',up);d.removeEventListener('pointercancel',up);if(!mv){pick(i);return}if(nb>=0&&Math.abs(off)>(hz?w:h)*.35)swap(i,nb);else{d.style.transform='';d.style.zIndex='';if(nb>=0)B[nb].style.transform=''}};
+d.addEventListener('pointermove',mvf);d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up)}
+function pick(i){if(S.won||S.lk.includes(i))return;if(S.sel==null){S.sel=i;sfx('tap');render()}else if(S.sel===i){S.sel=null;render()}else if(adj(S.sel,i))swap(S.sel,i);else if(S.jm&&S.jmp>0){S.jmp--;S.jm=false;swap(S.sel,i)}else{S.sel=i;sfx('e');shake();toast(t('onlyadj'));render()}}
+function adj(a,b){const c=S.c;return Math.abs(Math.floor(a/c)-Math.floor(b/c))+Math.abs(a%c-b%c)==1}
+function swap(a,b){if(S.won)return;if(S.lk.includes(a)||S.lk.includes(b)){S.sel=null;render();return}const pre=okSet();S.h.push([S.order.slice(),S.rot.slice()]);[S.order[a],S.order[b]]=[S.order[b],S.order[a]];snapNow();S.sel=null;S.moves++;$('#gm').textContent=S.moves;render();cele(pre);chk();if(!S.won)say(tf('a_swap',{n:okSet().size,m:S.r*S.c}))}
+function chk(){if(S.won)return;if(S.order.every((v,i)=>v===i)&&S.rot.every((_,id)=>oriOK(id)))win()}
+function win(){S.won=true;clearInterval(S.tm);mutEnd();const s=Math.floor((Date.now()-S.t0)/1000);$('#wstats').textContent=`${t('moves')}: ${S.moves} · ${t('time')}: ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`+(S.ch=='time'&&s<=S.par?' · ⏱ '+t('bonus'):'');
+ const L=S.lvl;let gain=0,st=S.moves<=Math.ceil(S.k*1.4)+1?3:S.moves<=S.k*2.5+2?2:1;if(L!=null){gain=Math.ceil((10+Math.round(S.r*S.c/2)+st*5+(S.ch=='time'&&s<=S.par?20:0)+Math.floor(S.score/10))*(S.hard?1.5:1));if(done.includes(L))gain=Math.ceil(gain/4);P.coins+=gain;if(!done.includes(L)){done.push(L);sv('sp_done',JSON.stringify(done));const z=P.st;z.lv++;z.max=Math.max(z.max,L+1);if(st==3)z.s3++;if(S.ch=='rot')z.rot++;if(S.ch=='time'&&s<=S.par)z.time++;if(S.hard)z.hard++}ach();psave();coins()}
+$('#wstats').innerHTML+='<br>🎯 '+S.score+' '+t('pts')+'<br>'+'⭐'.repeat(st)+'☆'.repeat(3-st)+(L!=null?' · +'+gain+' 🪙':'');bestRec(L,s,st);dailyWin(s,st);shareUI(L,s,st);boom();sfx('w');
+ const last=L==null,next=$('#wnext');next.textContent=L==null||last?t('again'):t('next');next.onclick=()=>{if(L==null||last){S.won=false;seeded(S.dy,()=>{shuffle();mutInit()});S.tm=setInterval(tick,500);$('#win').style.display='none';render()}else{play(L+1)}};
+ $('#win').querySelector('h2').textContent='🎉 '+(S.dy?t('dc_done'):L==null?t('done'):t('cleared'));buildMenu();const go=next.onclick;next.onclick=()=>{clearTimeout(wt);go()};const auto=L!=null&&!last;$('#wnote').textContent=auto?t('auto'):'';setTimeout(()=>{if($('#game').classList.contains('hide')||!S.won)return;$('#win').style.display='flex';$('#wnext').focus()},350);clearTimeout(wt);if(auto)wt=setTimeout(go,4500)}
+$('#ghint').onchange=()=>render();
+$('#grot').onclick=()=>trf('r');$('#ghf').onclick=()=>trf('h');$('#gvf').onclick=()=>trf('v');
+$('#gre').onclick=()=>{seeded(S.dy,()=>{shuffle();mutInit()});clearInterval(S.tm);S.tm=setInterval(tick,500);render()};
+$('#gback').onclick=$('#wmenu').onclick=()=>{show(S&&S.lvl==null&&!S.dy?'custom':'menu')};
+$('#gpv').onclick=()=>{const p=$('#prev');p.style.display=p.style.display=='block'?'none':'block'};
+// ---- pause, best scores, reset, keyboard + screen-reader support ----
+function tf(k,o){return(t(k)||'').replace(/\{(\w+)\}/g,(_,x)=>o&&o[x]!=null?o[x]:'')}
+function fmt(x){return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
+function say(m){const e=$('#live');e.textContent='';setTimeout(()=>{e.textContent=m},40)}
+function a11y(){const s=(i,k,v)=>$(i).setAttribute(k,v);s('#cog','aria-label',t('a_set'));s('#lang','aria-label',t('langl'));s('#coin','aria-label',tf('a_coin',{n:P.coins}));s('#snd','aria-label',t('a_snd'));s('#snd','aria-pressed',P.snd?'true':'false');s('#grot','aria-label',t('b_r'));s('#ghf','aria-label',t('b_h'));s('#gvf','aria-label',t('b_v'));document.querySelectorAll('#agrid button').forEach(b=>b.setAttribute('aria-label',t('a_art')+' '+(+b.dataset.n+1)))}
+// pause
+function pauseG(){if(!S||S.won||S.pause||$('#game').classList.contains('hide'))return;S.pause=Date.now();S.up=1;$('#pzo').style.display='flex';$('#gresume').focus()}
+function resumeG(){if(!S||!S.up)return;S.t0+=Date.now()-S.pause;S.pause=0;S.up=0;$('#pzo').style.display='none';focusCur()}
+$('#gpause').onclick=pauseG;$('#gresume').onclick=resumeG;$('#pmenu').onclick=()=>$('#gback').click();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseG()});
+// best scores (per level: fastest time, fewest moves, highest points)
+function bestRec(L,s,st){if(L==null)return;const b=P.best[L]||(P.best[L]={}),first=b.t==null,nw=[];
+ if(first||s<b.t){if(!first)nw.push('t');b.t=s}
+ if(first||S.moves<b.m){if(!first)nw.push('m');b.m=S.moves}
+ if(first||S.score>(b.p||0)){if(!first)nw.push('p');b.p=S.score}
+ if(first){S.mu.forEach(m=>{P.st[m.k]=(P.st[m.k]||0)+1});if((L+1)%50==0){const bn=100+(L+1)/50*20;P.coins+=bn;setTimeout(()=>{toast(tf('chapter',{n:(L+1)/50,c:bn}));sfx('ach')},900)}ach();coins()}
+ psave();$('#wstats').innerHTML+='<br>🏅 '+(nw.length?'<b>'+t('newbest')+'</b> ':'')+t('best')+': ⏱ '+fmt(b.t)+(nw.includes('t')?'✨':'')+' · '+t('moves')+' '+b.m+(nw.includes('m')?'✨':'')+' · 🎯 '+b.p+(nw.includes('p')?'✨':'')}
+function bestLine(){const b=S&&S.lvl!=null&&P.best[S.lvl];$('#gbest').textContent=b?'🏅 '+t('best')+': '+fmt(b.t)+' · '+t('moves')+' '+b.m:''}
+// reset
+let rt=null;
+function rstUI(){clearTimeout(rt);const b=$('#rst');b.classList.remove('sure');b.textContent=t('reset')}
+$('#rst').onclick=()=>{const b=$('#rst');if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=t('resetsure');clearTimeout(rt);rt=setTimeout(rstUI,4000);return}resetAll()};
+function resetAll(){rstUI();const k={snd:P.snd,vs:P.vs,vm:P.vm,vib:P.vib,fx:P.fx};P=D();Object.assign(P,k);done=[];sv('sp_done','[]');psave();closeSet();show('menu');S=null;$('#hard').checked=false;i18n();toast(t('resetdone'))}
+// keyboard + screen reader
+function lbl(i,id){const r=Math.floor(i/S.c)+1,c=i%S.c+1,pr=Math.floor(id/S.c)+1,pc=id%S.c+1,x=[];
+ if(S.rot[id]%4)x.push(t('a_rot'));if(S.mir[id])x.push(t('a_mir'));if(S.mirv[id])x.push(t('a_flip'));if(S.lk.includes(i)&&!(S.bk&&S.bk.has(i)))x.push(t('a_locked'));
+ if(S.spin&&S.spin.has(id)&&i!==id)x.push(t('a_spin'));if(S.dk&&S.dk.has(i))x.push(t('a_dark'));if(S.bk&&S.bk.has(i))x.push(t('a_blk'));
+ if($('#ghint').checked&&S.ch!='blind'&&id===i&&oriOK(id))x.push(t('a_ok'));
+ return tf('a_tile',{r,c,p:id+1,pr,pc})+(x.length?'. '+x.join(', '):'')}
+function cellCls(d,i,id){d.classList.toggle('lk',S.lk.includes(i));d.classList.toggle('dk',!!(S.dk&&S.dk.has(i)));d.classList.toggle('bk',!!(S.bk&&S.bk.has(i)));d.classList.toggle('warn',!!(S.bw&&S.bw.has(i)));d.classList.toggle('spn',!!(S.spin&&S.spin.has(id)&&i!==id))}
+function pa(d,i,id){d.setAttribute('role','button');d.tabIndex=i===S.cur?0:-1;d.setAttribute('aria-pressed',S.sel===i?'true':'false');d.setAttribute('aria-label',lbl(i,id));cellCls(d,i,id)}
+function oriCss(id){return`rotate(${S.rot[id]*90}deg)${S.mir[id]?' scaleX(-1)':''}${S.mirv[id]?' scaleY(-1)':''}`}
+function sync(){const B=$('#board').children,hint=$('#ghint').checked&&S.ch!='blind';S.order.forEach((id,i)=>{const d=B[i];if(!d)return;d.classList.toggle('sel',S.sel===i);d.classList.toggle('ok',!!(hint&&id===i&&oriOK(id)));d.classList.toggle('nb',S.sel!=null&&S.sel!==i&&!S.lk.includes(i)&&!!(S.jm||adj(S.sel,i)));cellCls(d,i,id);d.setAttribute('aria-label',lbl(i,id));d.setAttribute('aria-pressed',S.sel===i?'true':'false');const e=d.firstChild;if(e)e.style.transform=oriCss(id)})}
+function focusCur(){const B=$('#board').children;[...B].forEach((c,i)=>c.tabIndex=i===S.cur?0:-1);if(B[S.cur])B[S.cur].focus()}
+function kshift(row,d){if(S.won)return;const pre=okSet();S.h.push([S.order.slice(),S.rot.slice()]);shiftBy(row?1:0,row?Math.floor(S.cur/S.c):S.cur%S.c,d);S.moves++;$('#gm').textContent=S.moves;render();cele(pre);chk();if(!S.won){say(tf('a_swap',{n:okSet().size,m:S.r*S.c}));focusCur()}}
+function kmove(dx,dy){if(S.ch=='shift'){if(dx)kshift(1,dx);else kshift(0,dy);return}
+ const c=S.cur%S.c+dx,r=Math.floor(S.cur/S.c)+dy;if(c<0||c>=S.c||r<0||r>=S.r){sfx('e');return}
+ const n=r*S.c+c;if(S.lk.includes(S.cur)||S.lk.includes(n)){sfx('e');toast(S.bk&&(S.bk.has(S.cur)||S.bk.has(n))?t('blkmsg'):t('tip_lock'));return}
+ const from=S.cur;S.cur=n;swap(from,n);if(!S.won)focusCur()}
+function trap(box,e){const f=[...box.querySelectorAll('button,input,select,textarea')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];
+ if(!box.contains(document.activeElement)||(e.shiftKey&&document.activeElement===a)){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key,tg=e.target,inF=/^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName||'');
+ if($('#lgl').style.display=='flex'){if(k=='Escape'&&lgKind!='welcome'){e.preventDefault();$('#lgbt button').click()}else if(k=='Tab')trap($('#lgl'),e);return}
+ if($('#set').style.display=='flex'){if(k=='Escape'){e.preventDefault();closeSet()}else if(k=='Tab')trap($('#set'),e);return}
+ if($('#win').style.display=='flex'){if(k=='Tab')trap($('#win'),e);return}
+ if(S&&S.up){if(k=='Escape'||k=='p'||k=='P'){e.preventDefault();resumeG()}else if(k=='Tab'){e.preventDefault();$('#gresume').focus()}return}
+ if(!S||S.won||$('#game').classList.contains('hide')||inF)return;
+ if(k=='Escape'||k=='p'||k=='P'){e.preventDefault();pauseG();return}
+ const B=$('#board'),inB=B.contains(tg);if(!(inB||tg===document.body||tg===$('#glab')))return;
+ if(k.startsWith('Arrow')){e.preventDefault();const dx=k=='ArrowLeft'?-1:k=='ArrowRight'?1:0,dy=k=='ArrowUp'?-1:k=='ArrowDown'?1:0;
+  if(e.shiftKey){kmove(dx,dy);return}
+  if(inB){const c=S.cur%S.c+dx,r=Math.floor(S.cur/S.c)+dy;if(c>=0&&c<S.c&&r>=0&&r<S.r)S.cur=r*S.c+c;else sfx('e')}
+  focusCur();return}
+ if(e.repeat)return;
+ if(k=='Enter'||k==' '){e.preventDefault();if(!inB){focusCur();return}
+  if(S.ch=='shift'){toast(t('tip_shift'));return}
+  if(S.lk.includes(S.cur)){toast(S.bk&&S.bk.has(S.cur)?t('blkmsg'):t('tip_lock'));return}
+  pick(S.cur);return}
+ const x=k.toLowerCase();
+ if((x=='r'||x=='h'||x=='v')&&!$({r:'#grot',h:'#ghf',v:'#gvf'}[x]).classList.contains('hide')){e.preventDefault();
+  if(S.sel==null){S.sel=S.cur;trf(x);S.sel=null;render()}else trf(x)}
+});
+// ---- twists: Spinners, Blackouts, Blockers. They unlock later in the level curve and scale up every 50 levels. ----
+const MI={spin:'🔄',dark:'🌑',block:'⛔'};
+// which twists a level gets (none below level 25). Spinners from 25, Blackouts from 50, Blockers from 75; two at once from 125, three from 250.
+function mx(o,n){o.mu=[];const L=n+1;if(L<25)return o;
+ const p=n%5,k=Math.floor(n/5),mile=L%25==0;
+ if(!(mile||p==1||p==3||(L>=100&&p==4)))return o;
+ const av=['spin'].concat(L>=50?['dark']:[],L>=75?['block']:[]);
+ let q=1;if(L>=125&&(mile||p==4||k%3==0))q=2;if(L>=250&&(mile||p==4))q=3;
+ let ks=[];
+ if(mile&&L<=75)ks=[av[av.length-1]];
+ else for(let j=0;j<Math.min(q,av.length);j++)ks.push(av[(k+p+j)%av.length]);
+ const okc=x=>x=='spin'?['classic','time','lock','blind'].includes(o.ch):x=='block'?o.ch!='shift':true;
+ if(mile&&L<=75&&!okc(ks[0]))o.ch='classic';
+ ks=ks.filter(okc);
+ const g=Math.min(4,Math.floor((L-25)/50));
+ ks.forEach(x=>o.mu.push(x=='spin'?{k:x,f:[0,.15,.3,.5,1][g],iv:[4,4,3,3,2][g]}:x=='dark'?{k:x,m:['one','some','some','all','all'][g],f:[0,.25,.4,0,0][g],dur:[3,3,4,4,5][g],cyc:[16,14,13,12,12][g]}:{k:x,c:[1,2,2,3,4][g],warn:2,dur:[6,6,7,8,8][g],cyc:[18,16,15,14,14][g]}));
+ return o}
+function mutInit(){S.lk0=S.lk.slice();S.spin=null;S.dk=new Set();S.bk=new Set();S.bw=new Set();S.mtk=0;S.stp=4*S.r==3*S.c?1:2;
+ if(!S.mu||!S.mu.length)return;
+ const n=S.r*S.c,sp=S.mu.find(m=>m.k=='spin');
+ if(sp){const ids=shuf([...Array(n).keys()].filter(p=>!S.lk0.includes(p))),cnt=Math.max(1,Math.round(sp.f*ids.length)),op=S.stp==1?[1,2,3]:[2];
+  S.rot.fill(0);S.mir.fill(0);S.mirv.fill(0);
+  S.spin=new Map(ids.slice(0,cnt).map(id=>[id,Math.floor(Math.random()*sp.iv)]));
+  S.spin.forEach((c,id)=>{S.rot[id]=S.order[id]===id?0:op[Math.floor(Math.random()*op.length)]})}
+ S.got=okSet();
+ S.mu.forEach(m=>{if(!P.learn['m_'+m.k]){P.learn['m_'+m.k]=1;psave();setTimeout(()=>{toast(t('mu_new')+' '+t('mu_'+m.k));sfx('g')},900)}})}
+// a spinner that sits in its own spot stops and settles upright
+function snapNow(){if(!S.spin)return;S.spin.forEach((c,id)=>{if(S.order[id]===id&&S.rot[id]%4)S.rot[id]=Math.ceil(S.rot[id]/4)*4})}
+function mutTick(){if(S.dy&&S.rn&&S.mu&&S.mu.length){const o=Math.random;Math.random=S.rn;try{mutTick0()}finally{Math.random=o}}else mutTick0()}
+function mutTick0(){if(!S.mu||!S.mu.length||S.won)return;S.mtk++;const n=S.r*S.c;
+ for(const m of S.mu){
+  if(m.k=='spin'&&S.spin){S.spin.forEach((c,id)=>{if(S.order[id]===id){if(S.rot[id]%4)S.rot[id]=Math.ceil(S.rot[id]/4)*4}else{S.spin.set(id,c+1);if((c+1)%m.iv==0)S.rot[id]+=S.stp}})}
+  else if(m.k=='dark'){const ph=S.mtk%m.cyc;
+   if(ph==m.cyc-m.dur){const all=[...Array(n).keys()];let tg=all;if(m.m=='one')tg=[all[Math.floor(Math.random()*n)]];else if(m.m=='some')tg=shuf(all).slice(0,Math.max(2,Math.round(n*m.f)));S.dk=new Set(tg)}
+   else if(ph==0)S.dk=new Set()}
+  else if(m.k=='block'){const ph=S.mtk%m.cyc,w=m.cyc-m.dur-m.warn;
+   if(ph==w){const fr=shuf([...Array(n).keys()].filter(p=>!S.lk0.includes(p)));S.bw=new Set(fr.slice(0,Math.min(m.c,Math.max(1,fr.length-2))))}
+   else if(ph==w+m.warn){S.bk=S.bw;S.bw=new Set();S.lk=S.lk0.concat([...S.bk]);if(S.sel!=null&&S.bk.has(S.sel))S.sel=null}
+   else if(ph==0&&S.bk.size){S.bk=new Set();S.lk=S.lk0.slice()}}
+ }
+ sync();chk()}
+function mutEnd(){if(!S.mu||!S.mu.length)return;S.dk=new Set();S.bk=new Set();S.bw=new Set();if(S.lk0)S.lk=S.lk0.slice();S.sel=null;sync()}
+// ---- LEGAL: fill these in ONCE before publishing commercially. Every legal text below is built from them. ----
+const LEGAL={
+ owner:'Creative Brothers Lab Inc',        // who operates and owns the game
+ email:'[contact email]',               // privacy / support contact
+ address:'',                            // postal address (optional, but required in some countries, e.g. for an imprint)
+ law:'[your country or state]',         // governing law and courts
+ year:2026,
+ updated:'16 November 2026',            // change when you edit the texts
+ v:'2026-11-16'                         // bump this to ask every player to accept again
+};
+if(/\[/.test(LEGAL.owner+LEGAL.email+LEGAL.law))console.warn('Swap Puzzle: fill in the LEGAL settings (owner, email, law) before publishing.');
+const lgE=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lgKind=null,lgOpener=null;
+const LGD={
+welcome(){return{t:'Swap Puzzle',h:'<p>'+lgE(t('lg_welcome'))+'</p><p><button class="lk" data-lg="terms">'+lgE(t('lg_terms'))+'</button> · <button class="lk" data-lg="privacy">'+lgE(t('lg_privacy'))+'</button></p><p class="n">'+lgE(t('lg_note'))+'</p>'}},
+privacy(){const O=lgE(LEGAL.owner),E=lgE(LEGAL.email),A=LEGAL.address?'<br>'+lgE(LEGAL.address):'';return{t:t('lg_privacy'),h:`
+<p><b>Last updated:</b> ${lgE(LEGAL.updated)}</p>
+<p>${O} (“we”, “us”) operates Swap Puzzle (the “Game”). This policy explains what the Game does with information. <b>In short: we do not collect, sell or share your personal information. Everything the Game remembers stays on your own device.</b></p>
+<h3>1. What stays on your device</h3>
+<p>So that the Game can work, it saves the following in your browser’s local storage: your progress (levels completed, coins, power-ups, skins, achievements, best times and scores, and daily-challenge results and streaks), your settings (sound, volume, vibration, visual effects, hard mode, language) and a record that you accepted these documents. This storage is strictly necessary for the Game to function. It is never sent to us and is not used to track you.</p>
+<h3>2. Pictures you add</h3>
+<p>If you make a custom puzzle from your own picture, the picture is read and processed on your device only. It is not uploaded to, stored by or seen by us.</p>
+<h3>3. What we do not do</h3>
+<ul><li>No accounts or sign-in.</li><li>No advertising and no advertising identifiers.</li><li>No analytics or third-party trackers.</li><li>No cookies set by the Game.</li><li>No payments or real-money purchases.</li><li>We do not sell or share personal information, including for cross-context behavioural advertising as defined under California law.</li></ul>
+<h3>4. Hosting</h3>
+<p>The Game is delivered over the internet by a hosting provider. Like any web host, it may process technical data such as your IP address and browser type in server logs in order to deliver the page securely. We do not receive this data through the Game, and the host handles it under its own privacy policy.</p>
+<h3>5. Children</h3>
+<p>The Game is meant for a general audience and is not directed at children under 13 (or the higher age of digital consent where you live). We do not knowingly collect personal information from anyone, children included. A parent or guardian can remove all Game data from a device at any time (see section 6).</p>
+<h3>6. Your choices and rights</h3>
+<p>Because we hold no personal data about you, there is nothing for us to access, correct, export or delete. You can erase everything the Game has stored by choosing Settings → Reset all progress, or by clearing this site’s data in your browser. Depending on where you live (for example the EU or UK under the GDPR, or California under the CCPA/CPRA) you may have the right to access, correct, delete and port personal data, to object to processing, and to complain to your data protection authority. To ask a question or use a right, contact us using the details below.</p>
+<h3>7. Security</h3>
+<p>Your Game data lives in your browser. Anyone with access to your device and browser profile could see it. We run no database of player data, so there is none to breach.</p>
+<h3>9. Sharing and feedback</h3>
+<p>The Share button prepares a short text (your result and, if set, a link to the Game) and hands it to your device’s share sheet or clipboard only when you tap it. We do not receive it. If you choose to email us a problem report, we receive your email address, your message and any technical details left in the email (such as game version, level, language and browser). You can read, edit or delete those details before you send. We use them only to respond to you and fix the problem, and keep them only as long as needed for that. Our legal basis under the GDPR is our legitimate interest in supporting the Game.</p>
+<h3>10. Changes</h3>
+<p>If we change this policy we will update the date above and, for material changes, ask you to accept again.</p>
+<h3>11. Contact</h3>
+<p>${O}${A}<br>Email: <a href="mailto:${E}">${E}</a></p>`}},
+terms(){const O=lgE(LEGAL.owner),E=lgE(LEGAL.email),L=lgE(LEGAL.law);return{t:t('lg_terms'),h:`
+<p><b>Last updated:</b> ${lgE(LEGAL.updated)}</p>
+<p>These terms are an agreement between you and ${O} (“we”, “us”) about your use of Swap Puzzle (the “Game”). If you do not agree, please do not use the Game.</p>
+<h3>1. Who can play</h3>
+<p>You must be at least 13 years old, or the age of digital consent in your country if higher. If you are younger, you need a parent or guardian’s permission, and they agree to these terms for you.</p>
+<h3>2. Licence</h3>
+<p>We give you a personal, non-exclusive, non-transferable, revocable licence to play the Game for your own non-commercial entertainment. All rights not expressly granted stay with us.</p>
+<h3>3. Virtual items</h3>
+<p>Coins, power-ups, skins, achievements and similar items are virtual game features with no monetary value. They cannot be exchanged for money or anything of value, are stored only on your device, and may be lost if you reset the Game or clear your browser data. We may rebalance or change them.</p>
+<h3>4. Pictures you add</h3>
+<p>Pictures you use for custom puzzles stay on your device. You confirm you have the right to use them and will not use anything unlawful, infringing, hateful or sexually explicit. You are responsible for your pictures.</p>
+<h3>5. Acceptable use</h3>
+<p>You agree not to copy, sell, rent, redistribute or republish the Game or its content; not to reverse engineer or modify it except where the law allows; and not to interfere with the Game’s hosting or security.</p>
+<h3>6. Ownership</h3>
+<p>The Game, including its code, artwork, sounds, text and design, is © ${lgE(LEGAL.year)} ${O}. All rights reserved. Third-party names or marks mentioned belong to their owners.</p>
+<h3>7. Health and safety</h3>
+<p>Some levels show rotating pieces and squares that darken and light up. If you feel dizzy, unwell or uncomfortable, or have a history of photosensitive seizures, stop playing and ask a doctor. Take regular breaks and play in a safe place. Do not play while driving or in any situation where you need your attention elsewhere.</p>
+<h3>8. Changes and availability</h3>
+<p>We may update, suspend or end the Game, or change these terms, at any time. We will update the date above and, for material changes, ask you to accept again. If you keep using the Game after that, you accept the new terms.</p>
+<h3>9. No warranty</h3>
+<p>To the fullest extent the law permits, the Game is provided “as is” and “as available” without warranties of any kind, including fitness for a particular purpose, uninterrupted or error-free operation, or that progress will never be lost.</p>
+<h3>10. Limit of liability</h3>
+<p>To the fullest extent the law permits, we are not liable for indirect, incidental, special or consequential losses, or for loss of data or progress, arising from your use of the Game. Nothing in these terms limits liability that cannot be limited by law (for example for fraud, or for death or personal injury caused by negligence) or your statutory consumer rights.</p>
+<h3>11. Governing law</h3>
+<p>These terms are governed by the laws of ${L}, and its courts have jurisdiction, except that mandatory consumer-protection laws of the place where you live still apply to you.</p>
+<h3>12. Contact</h3>
+<p>Questions about these terms: <a href="mailto:${E}">${E}</a></p>`}},
+credits(){const O=lgE(LEGAL.owner),E=lgE(LEGAL.email);return{t:t('lg_credits'),h:`
+<p>Swap Puzzle © ${lgE(LEGAL.year)} ${O}. All rights reserved.</p>
+<h3>What is in the Game</h3>
+<ul><li><b>Artwork:</b> every picture is generated by the Game’s own code. No third-party images are included.</li><li><b>Sound and music:</b> synthesized in your browser. No audio files are included.</li><li><b>Code:</b> written for this Game. No third-party code libraries or web fonts are bundled or loaded.</li><li><b>Text and emoji:</b> shown in your device’s own fonts and emoji set, which are licensed by their makers.</li></ul>
+<h3>Accessibility</h3>
+<p>The Game can be played with a mouse, touch or keyboard (arrow keys to move, Enter or Space to select, Shift + arrows to swap, R / H / V to turn or flip, P to pause). Pieces and buttons have labels for screen readers, and every piece is announced with its number and where it belongs, so the puzzle can be solved without seeing the picture. Animations are reduced when your device asks for reduced motion. Because this is a picture puzzle, some levels remain very visual. If something blocks you, please tell us at <a href="mailto:${E}">${E}</a>.</p>`}}
+};
+function openLg(k,back){lgKind=k;lgOpener=document.activeElement;const d=LGD[k]();$('#lgt').textContent=d.t;$('#lgb').innerHTML=d.h+(['privacy','terms','credits'].includes(k)?'<p class="n">'+lgE(t('lg_note'))+'</p>':'');
+ const b=$('#lgbt');b.innerHTML='';const x=document.createElement('button');
+ if(k=='welcome'){x.textContent=t('lg_accept');x.onclick=()=>{sv('sp_legal',LEGAL.v);closeLg()}}
+ else{x.textContent=back?t('lg_back'):t('close');x.onclick=()=>{if(back)openLg(back);else closeLg()}}
+ b.appendChild(x);$('#lgl').style.display='flex';$('#lgb').scrollTop=0;x.focus()}
+function closeLg(){$('#lgl').style.display='none';lgKind=null;if(lgOpener&&document.contains(lgOpener)&&lgOpener.offsetParent!==null)lgOpener.focus();lgOpener=null}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lg]');if(b)openLg(b.dataset.lg,$('#lgl').style.display=='flex'&&lgKind=='welcome'?'welcome':null)});
+$('#lgc').textContent='© '+LEGAL.year+' '+LEGAL.owner;
+setTimeout(()=>{if(ld('sp_legal')!==LEGAL.v)openLg('welcome')},0);
+// ---- daily challenge, share result, report a problem ----
+const APP={v:'1.1.0',url:''};   // url: your public game address. It is added to shared results ('' = no link).
+let DAILY=null;
+// one puzzle per weekday: gentle early in the week, with a twist on Fri/Sat/Sun
+const DW=[{r:4,c:5,ch:'classic',mu:[{k:'spin',f:.2,iv:4}]},{r:3,c:3,ch:'classic'},{r:3,c:4,ch:'lock'},{r:4,c:4,ch:'time'},{r:4,c:4,ch:'blind'},{r:4,c:4,ch:'classic',mu:[{k:'dark',m:'some',f:.25,dur:3,cyc:14}]},{r:4,c:5,ch:'classic',mu:[{k:'block',c:2,warn:2,dur:6,cyc:16}]}];
+// Fisher-Yates shuffle (same result in every browser when Math.random is seeded, unlike sort(()=>random))
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function seeded(d,fn){if(!d)return fn();if(S)S.rn=rng(d.seed*7919+13);const o=Math.random;Math.random=rng(d.seed);try{return fn()}finally{Math.random=o}}
+function dKey(){return new Date().toLocaleDateString('en-CA')}
+function dPrev(k){const[y,m,d]=k.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)-864e5).toISOString().slice(0,10)}
+function dInfo(k){const[y,m,d]=k.split('-').map(Number),u=Date.UTC(y,m-1,d),n=Math.floor(u/864e5)-Math.floor(Date.UTC(2026,0,1)/864e5)+1,w=DW[new Date(u).getUTCDay()];return{k,n,seed:(Math.imul(n,2654435761)>>>0)||1,r:w.r,c:w.c,ch:w.ch,mu:(w.mu||[]).map(x=>({...x}))}}
+function dStreak(){const k=dKey(),l=P.dly.last;return l==k||l==dPrev(k)?P.dly.streak:0}
+function playDaily(){const i=dInfo(dKey());DAILY={k:i.k,seed:i.seed,n:i.n};start(art(1000000+Math.max(0,i.n)),W/H,i.r,i.c,100,null,i.ch,6,i.mu)}
+function dailyCh(){const b=$('#dch');if(!b)return;const k=dKey(),i=dInfo(k),Y=P.dly,st=dStreak(),h=Y.last==k&&Y.hist[k];
+ const info=i.r+'×'+i.c+(i.ch!='classic'?' · '+t('ch_'+i.ch):'')+i.mu.map(m=>' · '+MI[m.k]+' '+t('mu_'+m.k)).join('');
+ b.innerHTML=h?'<b>✓ '+lgE(t('dc_doneb'))+'</b><small>'+'⭐'.repeat(h.s)+' · '+fmt(h.t)+' · '+lgE(tf('dc_streak',{n:st}))+' · '+lgE(t('dc_replay'))+'</small>'
+  :'<b>📅 '+lgE(t('dc'))+'</b><small>'+lgE(info)+(st?' · '+lgE(tf('dc_streak',{n:st})):'')+'</small>';
+ b.onclick=playDaily}
+function dailyWin(s,st){if(!S.dy)return;const Y=P.dly,k=S.dy.k,had=!!Y.hist[k],first=!had&&k===dKey();let msg;
+ if(!had)Y.hist[k]={t:s,m:S.moves,s:st};else{const h=Y.hist[k];if(s<h.t)h.t=s;if(S.moves<h.m)h.m=S.moves;if(st>h.s)h.s=st}
+ if(first){Y.streak=Y.last===dPrev(k)?Y.streak+1:1;Y.last=k;Y.total++;Y.best=Math.max(Y.best,Y.streak);const rw=40+Math.min(Y.streak,7)*10+st*5;P.coins+=rw;if(Y.streak%7==0)P.inv.fix3=(P.inv.fix3||0)+1;
+  const ks=Object.keys(Y.hist).sort();while(ks.length>60)delete Y.hist[ks.shift()];ach();msg='<br>'+lgE(tf('dc_streak',{n:Y.streak}))+' · +'+rw+' 🪙'}
+ else msg='<br>'+lgE(t('dc_again'));
+ psave();coins();$('#wstats').innerHTML+=msg;dailyCh()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){dailyCh();dailyBtn()}});
+// share result
+function shareUI(L,s,st){const b=$('#wshare');b.style.display=(L!=null||S.dy)?'':'none';b.onclick=()=>shareRes(L,s,st)}
+function shareRes(L,s,st){const dy=S.dy,head=t('title')+' · '+(dy?t('dc')+' #'+dy.n:t('lvl')+' '+(L+1)),line='⭐'.repeat(st)+'☆'.repeat(3-st)+' · '+fmt(s)+' · '+t('moves')+' '+S.moves,ex=dy&&P.dly.last===dy.k?'\n'+tf('dc_streak',{n:P.dly.streak}):'';shareText(head+'\n'+line+ex+(APP.url?'\n'+APP.url:''))}
+let lgTxt='';
+async function copyText(x){const f=document.activeElement;try{await navigator.clipboard.writeText(x);return true}catch(e){}
+ try{const a=document.createElement('textarea');a.value=x;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();if(f&&f.focus)f.focus();return ok}catch(e){return false}}
+async function shareText(x){try{if(navigator.share){await navigator.share({text:x});return}}catch(e){if(e&&e.name=='AbortError')return}
+ if(await copyText(x)){toast(t('sh_copied'));return}
+ lgTxt=x;openLg('sharetxt')}
+// cancel the automatic next-level timer as soon as the player touches the win dialog (so Share can be used)
+['pointerdown','keydown'].forEach(ev=>$('#win').addEventListener(ev,()=>{clearTimeout(wt);$('#wnote').textContent=''}));
+// report a problem
+function diag(){return `${t('title')} v${APP.v}\nLevel: ${S?(S.dy?'Daily #'+S.dy.n:S.lvl!=null?S.lvl+1:'custom')+' ('+S.r+'x'+S.c+' '+S.ch+(S.mu.length?'+'+S.mu.map(m=>m.k).join('+'):'')+')':'-'}\nLanguage: ${lang}\nScreen: ${innerWidth}x${innerHeight} @${devicePixelRatio}\nBrowser: ${navigator.userAgent}\nTime: ${new Date().toISOString()}`}
+LGD.feedback=()=>({t:t('lg_feedback'),h:'<p>'+lgE(t('fb_intro'))+'</p><div class="tools" style="flex-direction:column;align-items:stretch"><button data-fb="mail">'+lgE(t('fb_open'))+'</button><button class="g" data-fb="email">'+lgE(t('fb_copy_email'))+'</button><button class="g" data-fb="info">'+lgE(t('fb_copy_info'))+'</button></div><p class="n" style="margin-top:8px">'+lgE(LEGAL.email)+'</p>'});
+LGD.sharetxt=()=>({t:t('share'),h:'<p>'+lgE(t('sh_manual'))+'</p><textarea readonly rows="6" style="width:100%;font:inherit">'+lgE(lgTxt)+'</textarea>'});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(!b)return;const k=b.dataset.fb;
+ if(k=='mail'){const u='mailto:'+LEGAL.email+'?subject='+encodeURIComponent(t('title')+': '+t('lg_feedback'))+'&body='+encodeURIComponent('\n\n---\n'+diag());try{location.href=u}catch(x){}}
+ else copyText(k=='email'?LEGAL.email:diag()).then(o=>toast(o?t('fb_copied'):LEGAL.email))});
+// ---- custom ----
+let cimg=null;
+$('#toCustom').onclick=()=>show('custom');$('#cback').onclick=()=>show('menu');
+[['cr','crv',''],['cc','ccv',''],['cs','csv','%']].forEach(([a,b,u])=>$('#'+a).oninput=e=>$('#'+b).textContent=e.target.value+u);
+function setC(src,asp){cimg={src,asp};const th=$('#cthumb');th.src=src;th.classList.remove('hide');$('#cmsg').textContent=''}
+function loadF(f){if(!f||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);setC(cv.toDataURL('image/jpeg',.9),w/h)};im.onerror=()=>{$('#cmsg').textContent=t('bad')};im.src=r.result};r.readAsDataURL(f)}
+$('#file').onchange=e=>loadF(e.target.files[0]);
+const cd=$('#custom');cd.ondragover=e=>e.preventDefault();cd.ondrop=e=>{e.preventDefault();loadF(e.dataTransfer.files[0])};
+$('#cart').onclick=()=>$('#agrid').classList.toggle('hide');
+$('#agrid').innerHTML=arts.map((_,i)=>`<button type="button" class="lv" data-n="${i}"><img alt="" src="${art(i)}"></button>`).join('');
+$('#agrid').onclick=e=>{const bt=e.target.closest('[data-n]');if(bt){setC(art(+bt.dataset.n),W/H);$('#agrid').classList.add('hide');$('#cart').focus()}};
+$('#cgo').onclick=()=>{if(!cimg){$('#cmsg').textContent=t('pick');return}start(cimg.src,cimg.asp,+$('#cr').value,+$('#cc').value,+$('#cs').value,null)};
+i18n();
+</script></body></html>
