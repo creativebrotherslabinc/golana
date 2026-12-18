@@ -201,6 +201,7 @@
 - [Lana: The Golden Bone Quest](https://golana.online/tool/lana): Join Lana the French Bulldog on a platformer quest across 25 animal kingdoms to recover the Golden Bone — 250 levels, unlockable dogs, a shop, boss battles, missions, achievements, and local progress — all offline.
 - [Swap Puzzle](https://golana.online/tool/swap-puzzle): An endless picture-swapping puzzle game. Swap pieces to rebuild images across hundreds of levels with rotations, mirrors, slides, locked pieces, power-ups, board themes, daily challenges, and achievements — all offline.
 - [Ball Quest](https://golana.online/tool/ball-quest): A physics puzzle game where you spin and move bars to guide bouncing balls into their holes. Kids and adult modes, hundreds of generated levels, stars, power-ups, a shop with cosmetics, daily and weekly challenges — all offline.
+- [Lex's Path Puzzle](https://golana.online/tool/lexadv): Guide Lex the French bulldog through path-swapping puzzles across themed chapters. Earn coins, unlock card packs, collect every pup, and take on a new daily puzzle — all offline.
 - [Name Generator](https://golana.online/tool/name-generator): Generate creative names.
 - [Joke Generator](https://golana.online/tool/joke-generator): Get a quick random joke.
 - [Story Generator](https://golana.online/tool/story-generator): Spin up a short story.

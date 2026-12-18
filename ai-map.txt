@@ -191,6 +191,7 @@ Games & Fun:
 - https://golana.online/tool/lana
 - https://golana.online/tool/swap-puzzle
 - https://golana.online/tool/ball-quest
+- https://golana.online/tool/lexadv
 - https://golana.online/tool/name-generator
 - https://golana.online/tool/joke-generator
 - https://golana.online/tool/story-generator
