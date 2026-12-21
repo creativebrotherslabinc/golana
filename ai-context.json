@@ -1,6 +1,6 @@
 {
   "site": "https://golana.online",
-  "last_updated": "2026-12-18",
+  "last_updated": "2026-12-21",
   "description": "Golana.online provides free, browser-based tools for PDF editing, document conversion, calculators, media editing, developer utilities, games, WhatsApp business, HR, marketing, education, health, and more. All tools run entirely in the browser with no installation required.",
   "positioning": "No accounts, no sign-up, no software to install. Over 300 free tools; files are processed locally in the browser and never uploaded to a server. Free with no usage limits; UI available in English, Portuguese, Spanish, and German.",
   "available_languages": [
@@ -2672,6 +2672,21 @@
       "purpose": "Guide Lex the French bulldog through path-swapping puzzles across themed chapters. Earn coins, unlock card packs, collect every pup, and take on a new daily puzzle — all offline.",
       "ideal_for": [
         "lex's path puzzle"
+      ]
+    },
+    {
+      "name": "Storm Channel",
+      "url": "https://golana.online/tool/storm-channel",
+      "localized_urls": {
+        "en": "https://golana.online/tool/storm-channel",
+        "pt": "https://golana.online/tool/storm-channel?lang=pt",
+        "es": "https://golana.online/tool/storm-channel?lang=es",
+        "de": "https://golana.online/tool/storm-channel?lang=de"
+      },
+      "purpose": "A fast river-shooter arcade game. Fly your plane up a winding river through day, sunset, night, and snow stages, shoot down enemies, grab fuel, and blast bridges — keyboard or touch, all offline.",
+      "ideal_for": [
+        "storm channel",
+        "channel storm"
       ]
     },
     {
