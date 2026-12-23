@@ -1264,7 +1264,7 @@ else if(g.sl>=0&&SH.slide&&SH.slide.out){o.pose=mega>0&&st!=='dead'?'mslide':'sl
 else{o.shadow=1;if(st==='start')o.pose='idle';else if(g.land>0){o.pose='land';o.lf=1-g.land/LAND_T}else o.pose='run'}
 if(wTr&&wTr.ph==='jump'&&st!=='dead'&&SH.jin&&SH.jin.out){o.pose='jumpin';o.shadow=0;o.hit=0}else if(wc===8&&st!=='dead'&&!g.air&&SH.swim&&SH.swim.out){o.pose='swim';o.shadow=0;o.hit=0}o.mega=mega>0&&st!=='dead';o.ms=mgs;o.sx=(o.sx||1)*mgs;o.sy=(o.sy||1)*mgs;
 if(PU.jet>0&&!g.vine&&st!=='dead'){o.pose='air';o.vy=420;o.spin=0}puBack();ctx.globalAlpha=PU.star>0?1:inv>0&&(RM||Math.floor(inv*12)%2)?(RM?.6:.35):(g.rl||g.sf>0)?.75:1;if(!flyDraw())gor(g.x,g.y,o);ctx.globalAlpha=1;if(wc===8||(wTr&&wTr.ph==='jump'&&wTr.t>=JIN_DT*9))waterFront();puFront()}
-for(const p of pt){ctx.globalAlpha=cl(p.l*2,0,1);p.c==='#e8fbff'?wDrop(p):circ(p.x,p.y,p.r,p.c)}ctx.globalAlpha=1;fx.forEach(bFX);hints();
+for(const p of pt){ctx.globalAlpha=cl(p.l*2,0,1);p.c==='#e8fbff'?dropPaint(p):circ(p.x,p.y,p.r,p.c)}ctx.globalAlpha=1;fx.forEach(bFX);hints();
 if(wc>0)weather();else{if(OY>0){ctx.fillStyle='#14572a';ctx.fillRect(-10,-OY-10,W+20,OY+10)}for(let i=-1;i<W/70+2;i++){const x=i*70-(dist*.7%70);circ(x,-8+hs(i+Math.floor(dist*.7/70))*14,38,'#14572a')}}
 ctx.fillStyle='rgba(0,0,0,.001)';ctx.restore();
 if(wf>=0){ctx.fillStyle='rgba(10,10,40,'+(.6*(1-Math.abs(wf*2-1)))+')';ctx.fillRect(-10,-OY-10,W+20,VH+20)}
@@ -1633,7 +1633,7 @@ ctx.globalAlpha=1}
 function holdLearn(){HL++;hlOk=1.8;hap(14);try{localStorage.setItem('gd_hold',HL)}catch(e){}}
 function wRelease(){if(!wHold)return;if(holdT>=.25)holdLearn();holdT=0;wHold=false;if(wDive>0&&wDive<.85)wDive=wRiseT(diveDepth(wDive/DIVE_T));wFast=true}
 addEventListener('keyup',e=>{if((e.code==='ArrowDown'||e.code==='KeyS')&&wHold&&wHoldId==='key')wRelease()});
-function wDrop(p){const v=Math.hypot(p.vx,p.vy),r=p.r*(.7+p.l);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));[[r*(1+v/260),r,'#2f9fe0'],[r*(.7+v/320),r*.62,'#bfefff']].forEach(([a,b,c])=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(0,0,a,b,0,0,TAU);ctx.fill()});ctx.restore();circ(p.x-1,p.y-1,r*.25,'#fff')}
+function dropPaint(p){const v=Math.hypot(p.vx,p.vy),r=p.r*(.7+p.l);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));[[r*(1+v/260),r,'#2f9fe0'],[r*(.7+v/320),r*.62,'#bfefff']].forEach(([a,b,c])=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(0,0,a,b,0,0,TAU);ctx.fill()});ctx.restore();circ(p.x-1,p.y-1,r*.25,'#fff')}
 function wSplash(n){sfx.splash(n);for(let i=0;i<n;i++)pt.push({x:g.x+R(-26,26),y:WYf(),vx:R(-110,110),vy:R(-300,-90),l:.55,r:3.2,c:'#e8fbff'})}
 function toWater(){wInT=0;obs=[];pits=[];plats=[];vn=[];pk=[];bn=[];g.vine=null;g.sl=-1;g.slq=0;PU.jet=0;g.launch=0;wDive=0;nextX=Math.max(nextX,320)}
 function waterSwim(dt){wInT+=dt;if(hlOk>0)hlOk-=dt;if(wHold&&wDive>=.59)holdT+=dt;if(wDrop>0)wDrop=Math.max(0,wDrop-dt*96);if(wBlend>0)wBlend=Math.max(0,wBlend-dt);const wy=WYf();if(wHold&&(st!=='play'||(wHoldId!=='key'&&SW.id!==wHoldId)))wRelease();if(wPend&&performance.now()-wPend>200&&Math.hypot(wMX-SW.x,wMY-SW.y)<6){wPend=0;if(wDive<=0&&!g.air&&st==='play'){wDiveStart();wHold=wDive>0;wHoldId=wPendId}}
