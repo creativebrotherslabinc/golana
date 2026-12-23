@@ -1,6 +1,6 @@
 {
   "site": "https://golana.online",
-  "last_updated": "2026-12-21",
+  "last_updated": "2026-12-23",
   "description": "Golana.online provides free, browser-based tools for PDF editing, document conversion, calculators, media editing, developer utilities, games, WhatsApp business, HR, marketing, education, health, and more. All tools run entirely in the browser with no installation required.",
   "positioning": "No accounts, no sign-up, no software to install. Over 300 free tools; files are processed locally in the browser and never uploaded to a server. Free with no usage limits; UI available in English, Portuguese, Spanish, and German.",
   "available_languages": [
@@ -2687,6 +2687,21 @@
       "ideal_for": [
         "storm channel",
         "channel storm"
+      ]
+    },
+    {
+      "name": "Silva's Place",
+      "url": "https://golana.online/tool/silvas-place",
+      "localized_urls": {
+        "en": "https://golana.online/tool/silvas-place",
+        "pt": "https://golana.online/tool/silvas-place?lang=pt",
+        "es": "https://golana.online/tool/silvas-place?lang=es",
+        "de": "https://golana.online/tool/silvas-place?lang=de"
+      },
+      "purpose": "A cozy pocket-sandbox life sim. Explore a little town — fish, plant, cook, and make it your own through day, night, and changing weather — all offline.",
+      "ideal_for": [
+        "silva's place",
+        "place silva's"
       ]
     },
     {

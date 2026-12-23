@@ -193,6 +193,7 @@ Games & Fun:
 - https://golana.online/tool/ball-quest
 - https://golana.online/tool/lexadv
 - https://golana.online/tool/storm-channel
+- https://golana.online/tool/silvas-place
 - https://golana.online/tool/name-generator
 - https://golana.online/tool/joke-generator
 - https://golana.online/tool/story-generator

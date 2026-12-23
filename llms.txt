@@ -203,6 +203,7 @@
 - [Ball Quest](https://golana.online/tool/ball-quest): A physics puzzle game where you spin and move bars to guide bouncing balls into their holes. Kids and adult modes, hundreds of generated levels, stars, power-ups, a shop with cosmetics, daily and weekly challenges — all offline.
 - [Lex's Path Puzzle](https://golana.online/tool/lexadv): Guide Lex the French bulldog through path-swapping puzzles across themed chapters. Earn coins, unlock card packs, collect every pup, and take on a new daily puzzle — all offline.
 - [Storm Channel](https://golana.online/tool/storm-channel): A fast river-shooter arcade game. Fly your plane up a winding river through day, sunset, night, and snow stages, shoot down enemies, grab fuel, and blast bridges — keyboard or touch, all offline.
+- [Silva's Place](https://golana.online/tool/silvas-place): A cozy pocket-sandbox life sim. Explore a little town — fish, plant, cook, and make it your own through day, night, and changing weather — all offline.
 - [Name Generator](https://golana.online/tool/name-generator): Generate creative names.
 - [Joke Generator](https://golana.online/tool/joke-generator): Get a quick random joke.
 - [Story Generator](https://golana.online/tool/story-generator): Spin up a short story.
