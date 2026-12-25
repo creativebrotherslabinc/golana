@@ -1,6 +1,6 @@
 {
   "site": "https://golana.online",
-  "last_updated": "2026-12-23",
+  "last_updated": "2026-12-25",
   "description": "Golana.online provides free, browser-based tools for PDF editing, document conversion, calculators, media editing, developer utilities, games, WhatsApp business, HR, marketing, education, health, and more. All tools run entirely in the browser with no installation required.",
   "positioning": "No accounts, no sign-up, no software to install. Over 300 free tools; files are processed locally in the browser and never uploaded to a server. Free with no usage limits; UI available in English, Portuguese, Spanish, and German.",
   "available_languages": [
@@ -2687,6 +2687,20 @@
       "ideal_for": [
         "storm channel",
         "channel storm"
+      ]
+    },
+    {
+      "name": "Night Shift Chase",
+      "url": "https://golana.online/tool/night-shift-chase",
+      "localized_urls": {
+        "en": "https://golana.online/tool/night-shift-chase",
+        "pt": "https://golana.online/tool/night-shift-chase?lang=pt",
+        "es": "https://golana.online/tool/night-shift-chase?lang=es",
+        "de": "https://golana.online/tool/night-shift-chase?lang=de"
+      },
+      "purpose": "A fast night-time arcade chase. Dodge traffic as a thief sprinting through the city after dark, weave between cars, grab loot, and survive each shift — keyboard or touch, all offline.",
+      "ideal_for": [
+        "night shift chase"
       ]
     },
     {
